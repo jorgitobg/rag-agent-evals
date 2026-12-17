@@ -1,0 +1,13 @@
+rag-agent-evals
+Copyright 2026 jorgitobg
+
+This product includes software developed by jorgitobg and licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Third-party data
+----------------
+The documents in data/boe/ are unmodified BOE disposition XML files.
+Fuente: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es).
+Reuse follows the BOE reuse conditions (attribution, no alteration of meaning):
+https://www.boe.es/informacion/aviso_legal/index.php
+See DATA.md for provenance details.
