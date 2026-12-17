@@ -105,7 +105,9 @@ def tokenize(text: str) -> list[str]:
 
 def content_tokens(text: str) -> list[str]:
     """Tokens without stopwords, lightly stemmed; used by lexical scorers."""
-    return [stem(t) for t in tokenize(text) if t not in STOPWORDS_ES and len(t) > 1]
+    return [
+        stem(t) for t in tokenize(text) if t not in STOPWORDS_ES and (len(t) > 1 or t.isdigit())
+    ]
 
 
 def count_tokens(text: str) -> int:
