@@ -46,4 +46,4 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 - [x] T028 [P] [US5] `.github/workflows/ci.yml`
 - [x] T029 [P] [US5] `.github/workflows/integration.yml`
 - [x] T030 [US5] README, SECURITY.md, CONTRIBUTING.md
-- [ ] T031 Final verification: tests, coverage, gitleaks, identity, workflow lint (`docs/HANDOFF.md` if anything remains)
+- [x] T031 Final verification: tests, coverage, gitleaks, identity, workflow lint (`docs/HANDOFF.md` if anything remains)
