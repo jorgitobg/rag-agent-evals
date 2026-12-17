@@ -25,8 +25,7 @@ def _meta_line(result: dict[str, Any]) -> str:
     return f"_Run at commit `{str(m['git_sha'])[:7]}`, {m['timestamp']}, Python {m['python']}._"
 
 
-def _single_run_table(r: dict[str, Any]) -> str:
-    c, m = r["config"], r["metrics"]
+def _metric_rows(m: dict[str, Any], scorer_label: str) -> list[tuple[str, str]]:
     ret, ans, fa, ab, co, la = (
         m["retrieval"],
         m["answers"],
@@ -35,9 +34,9 @@ def _single_run_table(r: dict[str, Any]) -> str:
         m["cost"],
         m["latency_ms"],
     )
-    rows = [
+    return [
         ("Retrieval doc hit@1 / @3 / @5", " / ".join(pct(ret[f"doc_hit@{k}"]) for k in (1, 3, 5))),
-        ("Retrieval doc MRR", f"{ret['doc_mrr']:.3f}"),
+        ("Retrieval doc MRR", f"{ret['doc_mrr']:.3f}" if ret["doc_mrr"] is not None else "n/a"),
         (
             "Retrieval evidence hit@1 / @3 / @5",
             " / ".join(pct(ret[f"evidence_hit@{k}"]) for k in (1, 3, 5)),
@@ -46,7 +45,7 @@ def _single_run_table(r: dict[str, Any]) -> str:
         ("Expected string in answer", pct(ans["expect_in_answer_rate"])),
         ("Gold document cited", pct(ans["cited_gold_doc_rate"])),
         (
-            f"Claim support ({c['faithfulness_scorer']})",
+            f"Claim support ({scorer_label})",
             f"{fa['supported']}/{fa['claims']} = {pct(fa['claim_support_rate'])}",
         ),
         (
@@ -57,7 +56,16 @@ def _single_run_table(r: dict[str, Any]) -> str:
         ("Cost per query (USD)", f"{co['mean_usd_per_query']:.6f}"),
         ("Latency p50 / p95 (ms, machine-dependent)", f"{la['p50']:.1f} / {la['p95']:.1f}"),
     ]
+
+
+def _single_run_table(r: dict[str, Any]) -> str:
+    c = r["config"]
     d = c["dataset"]
+    # one column per split: ``dev`` drove every design decision and threshold, ``test`` did not
+    columns: list[tuple[str, dict[str, Any]]] = [
+        (f"{name} (n={m['n']})", m) for name, m in r.get("metrics_by_split", {}).items()
+    ] or [("all", r["metrics"])]
+    per_col = [_metric_rows(m, c["faithfulness_scorer"]) for _, m in columns]
     head = (
         f"Config: chunker `{c['chunker']}` ({c['n_chunks']} chunks), mode `{c['retrieval_mode']}`, "
         f"top-k {c['top_k']}, embedder `{c['embedder']}`, reranker `{c['reranker']}` "
@@ -65,8 +73,13 @@ def _single_run_table(r: dict[str, Any]) -> str:
         f"Dataset: {d['n']} questions ({d['answerable']} answerable, {d['unanswerable']} "
         f"out-of-corpus). Price note: {c['price_note']}\n\n"
     )
-    body = "| Metric | Value |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
-    return head + body + "\n\n" + _meta_line(r)
+    header = "| Metric | " + " | ".join(name for name, _ in columns) + " |"
+    sep = "|---|" + "---|" * len(columns)
+    body = "\n".join(
+        f"| {per_col[0][i][0]} | " + " | ".join(col[i][1] for col in per_col) + " |"
+        for i in range(len(per_col[0]))
+    )
+    return head + header + "\n" + sep + "\n" + body + "\n\n" + _meta_line(r)
 
 
 def _chunker_table(r: dict[str, Any]) -> str:
@@ -127,7 +140,12 @@ def render(results_dir: str | Path) -> str:
         "These come from `FakeHashEmbedder`, `LexicalFakeReranker` and the extractive "
         "`FakeChatModel`. They check that the pipeline, metrics and abstention logic work; "
         "they say **nothing** about the quality of real models. Faithfulness is high by "
-        "construction because the fake model quotes the passages.\n"
+        "construction because the fake model quotes the passages.\n\n"
+        "The `dev` column is the question set the pipeline, the abstention gate and the "
+        "verification/scorer thresholds were built and tuned on, so it is optimistic. The `test` "
+        "column holds questions written afterwards and never used to choose anything; it is small "
+        "(a handful of questions per cell), so read it as a sanity check on the dev numbers, not "
+        "as a benchmark.\n"
     )
     parts.append(_single_run_table(off) if off else "_`results/offline-fixture.json` missing._")
     chunk = _load(d / "chunker-comparison.json")

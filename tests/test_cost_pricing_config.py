@@ -1,7 +1,13 @@
 import pytest
 
 from rag_agent_evals.config import DEFAULT_PRIMARY, Settings
-from rag_agent_evals.cost import BudgetGuard, estimate_call_cost, estimate_tokens
+from rag_agent_evals.cost import (
+    BudgetGuard,
+    RunBudget,
+    RunBudgetExceeded,
+    estimate_call_cost,
+    estimate_tokens,
+)
 from rag_agent_evals.pricing import UNKNOWN_MODEL_PRICE, Price, price_for
 
 
@@ -36,3 +42,27 @@ def test_settings_from_env_defaults_and_overrides() -> None:
     )
     assert s2.second_model == "x/y" and s2.budget_usd == 0.5
     assert "sk-test" not in repr(s2)
+
+
+def test_run_budget_require_charge_and_remaining() -> None:
+    b = RunBudget(1.0)
+    b.require(0.4, "a")
+    b.charge(0.4)
+    b.require(0.6, "b")  # exactly what is left is allowed
+    assert b.remaining_usd == pytest.approx(0.6)
+    with pytest.raises(RunBudgetExceeded, match="before call c"):
+        b.require(0.61, "call c")
+    b.charge(0.6)
+    assert b.remaining_usd == 0.0
+    with pytest.raises(RunBudgetExceeded, match="exceeded"):
+        b.charge(0.01)  # billed cost overshot the estimate
+
+
+def test_run_budget_must_be_positive() -> None:
+    with pytest.raises(ValueError):
+        RunBudget(0.0)
+
+
+def test_run_budget_setting_defaults_to_two_dollars() -> None:
+    assert Settings.from_env({}).run_budget_usd == 2.0
+    assert Settings.from_env({"RAG_RUN_BUDGET_USD": "0.25"}).run_budget_usd == 0.25

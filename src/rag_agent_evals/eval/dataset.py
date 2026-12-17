@@ -19,6 +19,12 @@ class Question:
     gold_docs: tuple[str, ...]
     expect: str
     origin: str
+    # "dev": the questions the pipeline and its thresholds were built and tuned against.
+    # "test": written after the thresholds were frozen, never used to choose anything.
+    split: str = "dev"
+
+
+SPLITS = ("dev", "test")
 
 
 def load_questions(path: str | Path) -> list[Question]:
@@ -34,6 +40,7 @@ def load_questions(path: str | Path) -> list[Question]:
                     tuple(r["gold_docs"]),
                     r.get("expect", ""),
                     r.get("origin", "unknown"),
+                    r.get("split", "dev"),
                 )
             )
     return out
@@ -49,6 +56,8 @@ def validate_questions(questions: Sequence[Question], corpus: Sequence[Document]
         if q.id in seen:
             problems.append(f"{q.id}: duplicate id")
         seen.add(q.id)
+        if q.split not in SPLITS:
+            problems.append(f"{q.id}: split {q.split!r} not in {SPLITS}")
         if q.answerable and not q.gold_docs:
             problems.append(f"{q.id}: answerable without gold_docs")
         if not q.answerable and (q.gold_docs or q.expect):

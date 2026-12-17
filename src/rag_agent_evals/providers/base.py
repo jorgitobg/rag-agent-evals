@@ -6,6 +6,16 @@ from dataclasses import dataclass
 from typing import Protocol
 
 
+def model_family(model_id: str) -> str:
+    """Model family = provider prefix of an OpenRouter id (``anthropic/claude-x`` -> ``anthropic``).
+
+    Used to keep a judge out of the family of the models it grades (self-preference bias):
+    comparing exact ids would let ``anthropic/claude-haiku`` judge ``anthropic/claude-sonnet``.
+    Ids without a prefix are their own family.
+    """
+    return model_id.strip().lower().split("/", 1)[0]
+
+
 class ProviderError(Exception):
     """A provider call failed; ``retryable`` ones (429, 5xx, timeouts) are retried."""
 

@@ -13,6 +13,7 @@ from typing import Any
 from rag_agent_evals.agent.graph import AgentConfig, RagAgent
 from rag_agent_evals.config import Settings
 from rag_agent_evals.corpus import Document, load_corpus
+from rag_agent_evals.cost import RunBudget, RunBudgetExceeded
 from rag_agent_evals.eval import report
 from rag_agent_evals.eval.dataset import Question, load_questions, validate_questions
 from rag_agent_evals.eval.faithfulness import FaithfulnessScorer, LexicalScorer, LLMJudgeScorer
@@ -27,6 +28,8 @@ from rag_agent_evals.pipeline import CHUNKERS, Components, build_retriever, offl
 from rag_agent_evals.providers.base import ChatModel
 from rag_agent_evals.providers.fake import FakeChatModel
 from rag_agent_evals.retrieval.hybrid import MODES
+
+FAKE_JUDGE_ID = "fake-judge/extractive"
 
 
 def _data_dir(args: argparse.Namespace) -> Path:
@@ -68,16 +71,19 @@ def _chain(args: argparse.Namespace, settings: Settings) -> list[ChatModel]:
 
 
 def _scorer(
-    args: argparse.Namespace, settings: Settings, chain: list[ChatModel]
+    args: argparse.Namespace,
+    settings: Settings,
+    chain: list[ChatModel],
+    run_budget: RunBudget | None = None,
 ) -> FaithfulnessScorer:
     if args.faithfulness == "lexical":
         return LexicalScorer()
     judge = (
-        FakeChatModel("fake/judge")
+        FakeChatModel(FAKE_JUDGE_ID)  # own family: the offline judge guard still applies
         if args.provider == "fake"
         else _openrouter(settings.judge_model, settings)
     )  # pragma: no cover - network
-    return LLMJudgeScorer(judge, [m.model_id for m in chain])
+    return LLMJudgeScorer(judge, [m.model_id for m in chain], run_budget)
 
 
 def _agent(
@@ -132,24 +138,34 @@ def cmd_eval(args: argparse.Namespace) -> int:
     settings = Settings.from_env()
     corpus, questions, qpath = _load(args)
     agent, comps, n_chunks = _agent(args, settings, corpus)
-    scorer = _scorer(args, settings, agent.chain)
+    run_budget = RunBudget(settings.run_budget_usd)
+    try:
+        scorer = _scorer(args, settings, agent.chain, run_budget)
+    except ValueError as exc:  # judge in the same family as an answerer
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     fake = args.provider == "fake"
     note = (
         "synthetic price for `fake/extractive` (not real money)"
         if fake
         else "API-reported `usage.cost` when present, else price table (see `pricing.py`)"
     )
-    result = run_eval(
-        agent=agent,
-        corpus=corpus,
-        questions=questions,
-        comps=comps,
-        scorer=scorer,
-        chunker_name=args.chunker,
-        n_chunks=n_chunks,
-        dataset_path=qpath,
-        price_note=note,
-    )
+    try:
+        result = run_eval(
+            agent=agent,
+            corpus=corpus,
+            questions=questions,
+            comps=comps,
+            scorer=scorer,
+            chunker_name=args.chunker,
+            n_chunks=n_chunks,
+            dataset_path=qpath,
+            price_note=note,
+            run_budget=run_budget,
+        )
+    except RunBudgetExceeded as exc:
+        print(f"RUN BUDGET EXCEEDED, no results written: {exc}", file=sys.stderr)
+        return 3
     if args.check:
         committed = json.loads(Path(args.check).read_text(encoding="utf-8"))
         if deterministic_view(committed) != deterministic_view(result):
@@ -162,7 +178,17 @@ def cmd_eval(args: argparse.Namespace) -> int:
     m = result["metrics"]
     print(
         json.dumps(
-            {k: m[k] for k in ("retrieval", "answers", "faithfulness", "abstention", "cost")},
+            {
+                "all": {
+                    k: m[k] for k in ("retrieval", "answers", "faithfulness", "abstention", "cost")
+                },
+                "judge_cost_usd": m["judge_cost_usd"],
+                "run_spent_usd": round(run_budget.spent_usd, 8),
+                "by_split": {
+                    name: {k: v[k] for k in ("n", "answers", "abstention")}
+                    for name, v in result["metrics_by_split"].items()
+                },
+            },
             indent=2,
         )
     )
@@ -208,13 +234,17 @@ def cmd_check_langfuse(args: argparse.Namespace) -> int:  # pragma: no cover - n
     from rag_agent_evals.langfuse_check import check_langfuse
 
     env = os.environ
-    out = check_langfuse(
-        env["LANGFUSE_HOST"],
-        env["LANGFUSE_PUBLIC_KEY"],
-        env["LANGFUSE_SECRET_KEY"],
-        args.trace_id,
-        min_traces=args.min_traces,
-    )
+    try:
+        out = check_langfuse(
+            env["LANGFUSE_HOST"],
+            env["LANGFUSE_PUBLIC_KEY"],
+            env["LANGFUSE_SECRET_KEY"],
+            args.trace_id,
+            expected_score=float(args.expected_score),
+        )
+    except AssertionError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     print(json.dumps(out))
     return 0
 
@@ -288,9 +318,13 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--comment", default=None)
     f.set_defaults(func=cmd_feedback)
 
-    k = sub.add_parser("check-langfuse", help="assert traces + feedback reached Langfuse")
+    k = sub.add_parser(
+        "check-langfuse", help="assert this trace and its feedback score reached Langfuse"
+    )
     k.add_argument("--trace-id", required=True)
-    k.add_argument("--min-traces", type=int, default=1)
+    k.add_argument(
+        "--expected-score", type=int, choices=[0, 1], default=1, help="user_feedback value sent"
+    )
     k.set_defaults(func=cmd_check_langfuse)
 
     i = sub.add_parser("ingest", help="chunk, embed and store the corpus in pgvector")
