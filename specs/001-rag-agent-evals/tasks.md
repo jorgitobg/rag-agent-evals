@@ -42,8 +42,8 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 - [x] T026 [US4] CLI (`cli.py`): ask, eval, compare-chunkers, render-readme, feedback, ingest, migrate
 
 ## Phase 7: US5 Stack, CI, docs (P2)
-- [ ] T027 [P] [US5] docker-compose.yml, `.env.example`
-- [ ] T028 [P] [US5] `.github/workflows/ci.yml`
-- [ ] T029 [P] [US5] `.github/workflows/integration.yml`
+- [x] T027 [P] [US5] docker-compose.yml, `.env.example`
+- [x] T028 [P] [US5] `.github/workflows/ci.yml`
+- [x] T029 [P] [US5] `.github/workflows/integration.yml`
 - [ ] T030 [US5] README, SECURITY.md, CONTRIBUTING.md
 - [ ] T031 Final verification: tests, coverage, gitleaks, identity, workflow lint (`docs/HANDOFF.md` if anything remains)
