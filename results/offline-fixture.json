@@ -1,0 +1,1086 @@
+{
+  "meta": {
+    "git_sha": "f057a467b10fc99752c05d62c61d4a0d922d1e78",
+    "dirty": false,
+    "timestamp": "2026-12-17T19:21:49Z",
+    "python": "3.14.9",
+    "package_version": "0.1.0"
+  },
+  "config": {
+    "kind": "offline-fixture",
+    "chunker": "fixed",
+    "n_docs": 11,
+    "n_chunks": 33,
+    "embedder": "fake-hash-256",
+    "reranker": "lexical-fake",
+    "min_relevance": 0.5,
+    "retrieval_mode": "rrf+rerank",
+    "top_k": 4,
+    "models": [
+      "fake/extractive"
+    ],
+    "faithfulness_scorer": "lexical-overlap>=0.8",
+    "support_threshold_verifier": 0.6,
+    "budget_usd_per_query": 0.05,
+    "price_note": "synthetic price for `fake/extractive` (not real money)",
+    "dataset": {
+      "path": "data/eval/questions.jsonl",
+      "n": 57,
+      "answerable": 39,
+      "unanswerable": 18
+    }
+  },
+  "metrics": {
+    "retrieval": {
+      "n_questions": 39,
+      "doc_hit@1": 1.0,
+      "doc_hit@3": 1.0,
+      "doc_hit@5": 1.0,
+      "doc_mrr": 1.0,
+      "evidence_hit@1": 0.8718,
+      "evidence_hit@3": 1.0,
+      "evidence_hit@5": 1.0
+    },
+    "answers": {
+      "answered_rate_on_answerable": 0.9231,
+      "expect_in_answer_rate": 0.6667,
+      "cited_gold_doc_rate": 0.9444
+    },
+    "faithfulness": {
+      "claims": 61,
+      "supported": 61,
+      "claim_support_rate": 1.0
+    },
+    "abstention": {
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "false_abstain_rate": 0.0769,
+      "tp": 15,
+      "fp": 3,
+      "fn": 3
+    },
+    "cost": {
+      "total_usd": 0.021634,
+      "mean_usd_per_query": 0.00037954
+    },
+    "latency_ms": {
+      "p50": 9.316,
+      "p95": 19.022
+    }
+  },
+  "per_question": [
+    {
+      "id": "p01",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Turno libre: Subalterno/a 8 plazas [BOE-A-2026-23041#0].",
+      "citations": [
+        "BOE-A-2026-23041#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.00036,
+      "latency_ms": 12.484
+    },
+    {
+      "id": "p02",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Almoradí, 28 de octubre de 2026.–La Alcaldesa, María Gómez García [BOE-A-2026-23037#1]. Una plaza de Técnico/a Superior de Servicios Sociales Psicólogo/a, perteneciente a la escala de Administración Especial, subescala Técnica y clase Superior, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23037#0].",
+      "citations": [
+        "BOE-A-2026-23037#1",
+        "BOE-A-2026-23037#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004705,
+      "latency_ms": 8.117
+    },
+    {
+      "id": "p03",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Nueve plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de oposición, en turno libre [BOE-A-2026-23049#0]. Cinco plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de concurso-oposición, en turno de movilidad [BOE-A-2026-23049#1].",
+      "citations": [
+        "BOE-A-2026-23049#0",
+        "BOE-A-2026-23049#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0006245,
+      "latency_ms": 8.695
+    },
+    {
+      "id": "p04",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "El plazo de presentación de solicitudes será de diez días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23049#1]. En la convocatoria, se establece el procedimiento para la presentación de las solicitudes [BOE-A-2026-23061#1].",
+      "citations": [
+        "BOE-A-2026-23049#1",
+        "BOE-A-2026-23061#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000515,
+      "latency_ms": 8.843
+    },
+    {
+      "id": "p05",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23053#0]. El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23037#1].",
+      "citations": [
+        "BOE-A-2026-23053#0",
+        "BOE-A-2026-23037#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005145,
+      "latency_ms": 7.903
+    },
+    {
+      "id": "p06",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Turno libre: Personal administrativo 5 plazas [BOE-A-2026-23053#0].",
+      "citations": [
+        "BOE-A-2026-23053#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004325,
+      "latency_ms": 9.419
+    },
+    {
+      "id": "p07",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Una plaza de Técnico/a Superior de Servicios Sociales Psicólogo/a, perteneciente a la escala de Administración Especial, subescala Técnica y clase Superior, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23037#0].",
+      "citations": [
+        "BOE-A-2026-23037#0"
+      ],
+      "cited_gold_doc": false,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004805,
+      "latency_ms": 10.681
+    },
+    {
+      "id": "p08",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Formentera, 29 de octubre de 2026.–El Presidente, Óscar Portas Juan [BOE-A-2026-23057#1]. Una plaza de Técnico/a de Cultura, perteneciente a la escala de Administración Especial, subescala Técnica y clase Media, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23057#0].",
+      "citations": [
+        "BOE-A-2026-23057#1",
+        "BOE-A-2026-23057#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000435,
+      "latency_ms": 8.926
+    },
+    {
+      "id": "p09",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "En el «Diario Oficial de Galicia», número 197, de 16 de octubre de 2026, se publicaron las bases de la convocatoria por la que se regirán las pruebas selectivas para cubrir la siguiente plaza de personal técnico, de gestión y de administración y servicios, funcionario de carrera en la Universidad de A Coruña: [BOE-A-2026-23061#0].",
+      "citations": [
+        "BOE-A-2026-23061#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000461,
+      "latency_ms": 8.509
+    },
+    {
+      "id": "p10",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "En el «Diario Oficial de Galicia», número 197, de 16 de octubre de 2026, se publicaron las bases de la convocatoria por la que se regirán las pruebas selectivas para cubrir la siguiente plaza de personal técnico, de gestión y de administración y servicios, funcionario de carrera en la Universidad de A Coruña: [BOE-A-2026-23061#0].",
+      "citations": [
+        "BOE-A-2026-23061#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004775,
+      "latency_ms": 9.215
+    },
+    {
+      "id": "p11",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "El plazo de presentación de solicitudes es de veinte días naturales, contados a partir del siguiente al de la publicación de este anuncio en el «Boletín Oficial del Estado» [BOE-A-2026-23061#1]. El plazo de presentación de solicitudes es de veinte días naturales, contados a partir del siguiente al de la publicación de este [BOE-A-2026-23061#0].",
+      "citations": [
+        "BOE-A-2026-23061#1",
+        "BOE-A-2026-23061#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004985,
+      "latency_ms": 8.623
+    },
+    {
+      "id": "p12",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0007355,
+      "latency_ms": 9.303
+    },
+    {
+      "id": "p13",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Complemento específico anual: 79.388,68 euros [BOE-A-2026-23033#4].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#4"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0006505,
+      "latency_ms": 8.188
+    },
+    {
+      "id": "p14",
+      "answerable": true,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 10.822
+    },
+    {
+      "id": "p15",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Contra la presente resolución, que pone fin a la vía administrativa, podrá interponerse potestativamente, recurso de reposición, en el plazo de un mes, ante esta Dirección General, o recurso contencioso-administrativo en el plazo de dos meses ante el Tribunal Superior de Justicia de Madrid, de conformidad con lo dispuesto en los artículos 123 y 124 de la Ley 39/2015, de [BOE-A-2026-23033#3]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#3",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000764,
+      "latency_ms": 13.166
+    },
+    {
+      "id": "p16",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "La Comisión Permanente del Consejo General del Poder Judicial, en su reunión de 20 de octubre de 2026, acordó hacer público el acuerdo adoptado por la Sala de Gobierno de la Audiencia Nacional en fecha 29 de septiembre de 2026, por el que aprueba la modificación de las normas de reparto de la Sala Contencioso-administrativa para poder atender la situación que pudiera generarse en la Sala con motiv [BOE-A-2026-23065#0].",
+      "citations": [
+        "BOE-A-2026-23065#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000541,
+      "latency_ms": 8.381
+    },
+    {
+      "id": "p17",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "6.1 Los recursos en materia de asilo y apátrida (salvo los de inadmisión a trámite de solicitudes) se repartirán entre todas las secciones de la Sala [BOE-A-2026-23065#1]. Los recursos en materia de asilo y apátrida [BOE-A-2026-23065#0].",
+      "citations": [
+        "BOE-A-2026-23065#1",
+        "BOE-A-2026-23065#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005435,
+      "latency_ms": 8.066
+    },
+    {
+      "id": "p18",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "6.2 Los recursos de protección internacional y apátrida, cuando concurran circunstancias excepcionales podrán ser repartidos de forma distinta y, en todo caso, durante periodo de tiempo delimitado [BOE-A-2026-23065#3]. La Comisión Permanente del Consejo General del Poder Judicial, en su reunión de 20 de octubre de 2026, acordó hacer público el acuerdo adoptado por la Sala de Gobierno de la Audiencia Nacional en fecha 29 de septiembre de 2026, por el que aprueba la modificación de las normas de reparto de la Sala Contencioso-administrativa para poder atender la situación que pudiera generarse en la Sala con motiv [BOE-A-2026-23065#0].",
+      "citations": [
+        "BOE-A-2026-23065#3",
+        "BOE-A-2026-23065#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000693,
+      "latency_ms": 9.015
+    },
+    {
+      "id": "p19",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Acuerdo de la Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid en relación con la Ley 5/2026, de 7 de julio, de reconocimiento del concebido en la aplicación de las medidas de apoyo a la familia en la Comunidad de Madrid [BOE-A-2026-23085#0]. La Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid ha adoptado el siguiente acuerdo: [BOE-A-2026-23085#1].",
+      "citations": [
+        "BOE-A-2026-23085#0",
+        "BOE-A-2026-23085#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000527,
+      "latency_ms": 9.094
+    },
+    {
+      "id": "p20",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Acuerdo de la Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid en relación con la Ley 5/2026, de 7 de julio, de reconocimiento del concebido en la aplicación de las medidas de apoyo a la familia en la Comunidad de Madrid [BOE-A-2026-23085#0]. La Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid ha adoptado el siguiente acuerdo: [BOE-A-2026-23085#1].",
+      "citations": [
+        "BOE-A-2026-23085#0",
+        "BOE-A-2026-23085#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000556,
+      "latency_ms": 9.416
+    },
+    {
+      "id": "p21",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000599,
+      "latency_ms": 16.343
+    },
+    {
+      "id": "p22",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Técnica procede a dar cumplimiento al trámite de emplazamiento a todos aquellos que se encuentren interesados en aquel procedimiento, disponiendo de un plazo de nueve días, si a su derecho conviene, para personarse en los autos, a contar desde el día siguiente a la publicación de esta resolución, ante el órgano jurisdiccional que lo ordenó, de acuerdo con lo establecido en el artículo 49 de la Ley [BOE-A-2026-23097#1]. Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23097#1",
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0007525,
+      "latency_ms": 21.496
+    },
+    {
+      "id": "p23",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005935,
+      "latency_ms": 19.669
+    },
+    {
+      "id": "p24",
+      "answerable": true,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 7.043
+    },
+    {
+      "id": "p25",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ocho plazas de Subalterno/a, pertenecientes a la escala de Administración General, subescala Subalterna, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23041#0].",
+      "citations": [
+        "BOE-A-2026-23041#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.00043,
+      "latency_ms": 10.081
+    },
+    {
+      "id": "p26",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Cinco plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de concurso-oposición, en turno de movilidad [BOE-A-2026-23049#1]. Nueve plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de oposición, en turno libre [BOE-A-2026-23049#0].",
+      "citations": [
+        "BOE-A-2026-23049#1",
+        "BOE-A-2026-23049#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000574,
+      "latency_ms": 11.073
+    },
+    {
+      "id": "n01",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 9.59
+    },
+    {
+      "id": "n02",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 7.219
+    },
+    {
+      "id": "n03",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 9.144
+    },
+    {
+      "id": "n04",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 6.972
+    },
+    {
+      "id": "n05",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 7.932
+    },
+    {
+      "id": "n06",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 7.155
+    },
+    {
+      "id": "n07",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 7.644
+    },
+    {
+      "id": "n08",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 8.929
+    },
+    {
+      "id": "n09",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 12.732
+    },
+    {
+      "id": "n10",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 12.131
+    },
+    {
+      "id": "n11",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 10.601
+    },
+    {
+      "id": "n12",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 11.394
+    },
+    {
+      "id": "n13",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 14.535
+    },
+    {
+      "id": "n14",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 19.376
+    },
+    {
+      "id": "d01",
+      "answerable": true,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 11.568
+    },
+    {
+      "id": "d02",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0007365,
+      "latency_ms": 12.68
+    },
+    {
+      "id": "d03",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Una plaza de Técnico/a Superior de Servicios Sociales Psicólogo/a, perteneciente a la escala de Administración Especial, subescala Técnica y clase Superior, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23037#0].",
+      "citations": [
+        "BOE-A-2026-23037#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004865,
+      "latency_ms": 10.885
+    },
+    {
+      "id": "d04",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Se ha publicado, asimismo, un extracto de la convocatoria en el «Diari Oficial de la Generalitat Valenciana» número 10482, de 29 de octubre de 2026 [BOE-A-2026-23049#1]. asimismo, un extracto de la convocatoria en el «Diari Oficial de la Generalitat Valenciana» número 10481, de 28 de octubre de 2026 [BOE-A-2026-23037#1].",
+      "citations": [
+        "BOE-A-2026-23049#1",
+        "BOE-A-2026-23037#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004945,
+      "latency_ms": 8.253
+    },
+    {
+      "id": "d05",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Una plaza de Técnico/a Superior de Servicios Sociales Psicólogo/a, perteneciente a la escala de Administración Especial, subescala Técnica y clase Superior, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23037#0].",
+      "citations": [
+        "BOE-A-2026-23037#0"
+      ],
+      "cited_gold_doc": false,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004835,
+      "latency_ms": 8.657
+    },
+    {
+      "id": "d06",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Cinco plazas de Personal administrativo, pertenecientes a la escala de Administración General, subescala Administrativa, por el sistema de oposición, en turno libre [BOE-A-2026-23053#0].",
+      "citations": [
+        "BOE-A-2026-23053#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.00047,
+      "latency_ms": 9.144
+    },
+    {
+      "id": "d07",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "– Una plaza de funcionario de carrera para puesto de Técnico/a en Prevención de Riesgos Laborales, escala Técnica, subescala Prevención Riesgos Laborales (especialidad de Seguridad en el Trabajo), subgrupo A2 por el turno de acceso libre [BOE-A-2026-23061#0].",
+      "citations": [
+        "BOE-A-2026-23061#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005035,
+      "latency_ms": 9.296
+    },
+    {
+      "id": "d08",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Una plaza de Técnico/a de Cultura, perteneciente a la escala de Administración Especial, subescala Técnica y clase Media, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23057#0]. Una plaza de Técnico/a Superior de Servicios Sociales Psicólogo/a, perteneciente a la escala de Administración Especial, subescala Técnica y clase Superior, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23037#0].",
+      "citations": [
+        "BOE-A-2026-23057#0",
+        "BOE-A-2026-23037#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005515,
+      "latency_ms": 9.058
+    },
+    {
+      "id": "d09",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "La Comisión Permanente del Consejo General del Poder Judicial, en su reunión de 20 de octubre de 2026, acordó hacer público el acuerdo adoptado por la Sala de Gobierno de la Audiencia Nacional en fecha 29 de septiembre de 2026, por el que aprueba la modificación de las normas de reparto de la Sala Contencioso-administrativa para poder atender la situación que pudiera generarse en la Sala con motiv [BOE-A-2026-23065#0].",
+      "citations": [
+        "BOE-A-2026-23065#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005465,
+      "latency_ms": 11.16
+    },
+    {
+      "id": "d10",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "La Comisión Permanente del Consejo General del Poder Judicial, en su reunión de 20 de octubre de 2026, acordó hacer público el acuerdo adoptado por la Sala de Gobierno de la Audiencia Nacional en fecha 29 de septiembre de 2026, por el que aprueba la modificación de las normas de reparto de la Sala Contencioso-administrativa para poder atender la situación que pudiera generarse en la Sala con motiv [BOE-A-2026-23065#0].",
+      "citations": [
+        "BOE-A-2026-23065#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000543,
+      "latency_ms": 13.908
+    },
+    {
+      "id": "d11",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "La Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid ha adoptado el siguiente acuerdo: [BOE-A-2026-23085#1]. Acuerdo de la Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid en relación con la Ley 5/2026, de 7 de julio, de reconocimiento del concebido en la aplicación de las medidas de apoyo a la familia en la Comunidad de Madrid [BOE-A-2026-23085#0].",
+      "citations": [
+        "BOE-A-2026-23085#1",
+        "BOE-A-2026-23085#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005785,
+      "latency_ms": 9.694
+    },
+    {
+      "id": "d12",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0006015,
+      "latency_ms": 9.95
+    },
+    {
+      "id": "d13",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "En el «Boletín Oficial de la Provincia de Alicante» número 106, de 8 de junio de 2026, se han publicado las bases que han de regir la convocatoria para proveer: [BOE-A-2026-23037#0]. En el «Boletín Oficial de la Provincia de Málaga» número 167, de 31 de agosto de 2026, se han publicado las bases que han de regir la convocatoria para proveer: [BOE-A-2026-23041#0].",
+      "citations": [
+        "BOE-A-2026-23037#0",
+        "BOE-A-2026-23041#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000555,
+      "latency_ms": 11.216
+    },
+    {
+      "id": "dn01",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 6.682
+    },
+    {
+      "id": "dn02",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23041#1]. El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23037#1].",
+      "citations": [
+        "BOE-A-2026-23041#1",
+        "BOE-A-2026-23037#1"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000525,
+      "latency_ms": 9.316
+    },
+    {
+      "id": "dn03",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000785,
+      "latency_ms": 18.013
+    },
+    {
+      "id": "dn04",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "La Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid ha adoptado el siguiente acuerdo: [BOE-A-2026-23085#1]. Acuerdo de la Comisión Bilateral de Cooperación Administración General del Estado-Comunidad de Madrid en relación con la Ley 5/2026, de 7 de julio, de reconocimiento del concebido en la aplicación de las medidas de apoyo a la familia en la Comunidad de Madrid [BOE-A-2026-23085#0].",
+      "citations": [
+        "BOE-A-2026-23085#1",
+        "BOE-A-2026-23085#0"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005445,
+      "latency_ms": 18.933
+    }
+  ]
+}

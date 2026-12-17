@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "git_sha": "f057a467b10fc99752c05d62c61d4a0d922d1e78",
+    "dirty": true,
+    "timestamp": "2026-12-17T19:21:53Z",
+    "python": "3.14.9",
+    "package_version": "0.1.0"
+  },
+  "config": {
+    "kind": "offline-fixture",
+    "embedder": "fake-hash-256",
+    "reranker": "lexical-fake",
+    "n_docs": 11,
+    "n_questions_answerable": 39
+  },
+  "chunkers": {
+    "fixed": {
+      "params": {
+        "chunker": "fixed",
+        "size": 120,
+        "overlap": 30
+      },
+      "n_chunks": 33,
+      "mean_tokens": 101.2,
+      "modes": {
+        "bm25": {
+          "n_questions": 39,
+          "doc_hit@1": 1.0,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 1.0,
+          "evidence_hit@1": 0.7692,
+          "evidence_hit@3": 1.0,
+          "evidence_hit@5": 1.0
+        },
+        "dense": {
+          "n_questions": 39,
+          "doc_hit@1": 0.8462,
+          "doc_hit@3": 0.9487,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 0.906,
+          "evidence_hit@1": 0.6667,
+          "evidence_hit@3": 0.8974,
+          "evidence_hit@5": 0.9487
+        },
+        "rrf": {
+          "n_questions": 39,
+          "doc_hit@1": 0.9744,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 0.9872,
+          "evidence_hit@1": 0.7692,
+          "evidence_hit@3": 0.9744,
+          "evidence_hit@5": 1.0
+        },
+        "rrf+rerank": {
+          "n_questions": 39,
+          "doc_hit@1": 1.0,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 1.0,
+          "evidence_hit@1": 0.8718,
+          "evidence_hit@3": 1.0,
+          "evidence_hit@5": 1.0
+        }
+      }
+    },
+    "semantic": {
+      "params": {
+        "chunker": "semantic",
+        "embedder": "fake-hash-256",
+        "percentile": 30.0,
+        "min_tokens": 25,
+        "max_tokens": 200
+      },
+      "n_chunks": 25,
+      "mean_tokens": 107.1,
+      "modes": {
+        "bm25": {
+          "n_questions": 39,
+          "doc_hit@1": 1.0,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 1.0,
+          "evidence_hit@1": 0.8974,
+          "evidence_hit@3": 1.0,
+          "evidence_hit@5": 1.0
+        },
+        "dense": {
+          "n_questions": 39,
+          "doc_hit@1": 0.8718,
+          "doc_hit@3": 0.9744,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 0.9295,
+          "evidence_hit@1": 0.641,
+          "evidence_hit@3": 0.9231,
+          "evidence_hit@5": 0.9487
+        },
+        "rrf": {
+          "n_questions": 39,
+          "doc_hit@1": 1.0,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 1.0,
+          "evidence_hit@1": 0.8462,
+          "evidence_hit@3": 1.0,
+          "evidence_hit@5": 1.0
+        },
+        "rrf+rerank": {
+          "n_questions": 39,
+          "doc_hit@1": 1.0,
+          "doc_hit@3": 1.0,
+          "doc_hit@5": 1.0,
+          "doc_mrr": 1.0,
+          "evidence_hit@1": 0.9744,
+          "evidence_hit@3": 1.0,
+          "evidence_hit@5": 1.0
+        }
+      }
+    }
+  }
+}
