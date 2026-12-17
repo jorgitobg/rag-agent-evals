@@ -6,7 +6,7 @@ Excluded from the offline coverage gate (see pyproject); exercised by integratio
 from __future__ import annotations
 
 from collections.abc import Sequence
-from pathlib import Path
+from importlib import resources
 from typing import Any
 
 import numpy as np
@@ -14,7 +14,18 @@ import numpy as np
 from rag_agent_evals.corpus import Chunk
 from rag_agent_evals.embeddings import Matrix
 
-MIGRATION = Path(__file__).resolve().parents[2] / "migrations" / "001_init.sql"
+MIGRATION_RESOURCE = "001_init.sql"
+
+
+def migration_sql(dim: int) -> str:
+    """The schema script shipped inside the package (works from an installed wheel, not only
+    from a source checkout), with the embedding dimension substituted."""
+    text = (
+        resources.files("rag_agent_evals")
+        .joinpath("migrations", MIGRATION_RESOURCE)
+        .read_text(encoding="utf-8")
+    )
+    return text.replace("{dim}", str(dim))
 
 
 class PgVectorStore:
@@ -30,8 +41,7 @@ class PgVectorStore:
         register_vector(self._conn)
 
     def migrate(self) -> None:
-        sql = MIGRATION.read_text(encoding="utf-8").replace("{dim}", str(self.dim))
-        self._conn.execute(sql)
+        self._conn.execute(migration_sql(self.dim))
 
     def add(self, chunks: Sequence[Chunk], vectors: Matrix) -> None:
         with self._conn.cursor() as cur:

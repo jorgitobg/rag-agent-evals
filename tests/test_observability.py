@@ -57,27 +57,73 @@ def test_send_feedback_validates(trace_id: str, score: int) -> None:
         send_feedback(trace_id, score, client=FakeLangfuseClient())
 
 
-def test_check_langfuse_polls_until_ready() -> None:
-    calls: list[str] = []
-    state = {"n": 0}
+class FakeLangfuseApi:
+    """Minimal stand-in for the Langfuse public REST API, with leftovers from other runs."""
 
-    def http_get(url: str, headers: dict[str, str]) -> dict[str, object]:
-        calls.append(url)
+    def __init__(self, traces: dict[str, dict[str, object]], scores: list[dict[str, object]]):
+        self.traces, self.scores, self.calls = traces, scores, []  # type: ignore[var-annotated]
+        self.fail_first = 0
+
+    def __call__(self, url: str, headers: dict[str, str]) -> dict[str, object]:
+        self.calls.append(url)
         assert headers["Authorization"].startswith("Basic ")
-        if "traces" in url:
-            return {"data": [{"id": "t"}] * 3}
-        state["n"] += 1
-        return {"data": [] if state["n"] < 2 else [{"traceId": "abc"}, {"traceId": "other"}]}
+        if self.fail_first > 0:
+            self.fail_first -= 1
+            raise OSError("not ingested yet (404)")
+        path = url.split("/api/public/", 1)[1]
+        if path.startswith("traces/"):
+            tid = path.split("?")[0].removeprefix("traces/")
+            if tid not in self.traces:
+                raise OSError("404")
+            return self.traces[tid]
+        # scores endpoint ignores the traceId filter on purpose: the code must still check it
+        return {"data": self.scores}
 
-    out = check_langfuse("http://h/", "pk", "sk", "abc", http_get=http_get, sleep=lambda _s: None)
-    assert out == {"traces": 3, "feedback_scores": 1}
+
+def test_check_langfuse_asserts_the_specific_trace_and_its_score() -> None:
+    api = FakeLangfuseApi(
+        {"abc": {"id": "abc"}, "old": {"id": "old"}},
+        [
+            {"traceId": "old", "name": "user_feedback", "value": 1},
+            {"traceId": "abc", "name": "other_score", "value": 1},
+            {"traceId": "abc", "name": "user_feedback", "value": 1.0},
+        ],
+    )
+    api.fail_first = 2
+    out = check_langfuse("http://h/", "pk", "sk", "abc", http_get=api, sleep=lambda _s: None)
+    assert out == {"trace_id": "abc", "trace_found": True, "feedback_score": 1.0}
+    assert any("/api/public/traces/abc" in u for u in api.calls)
+    assert any("traceId=abc" in u and "name=user_feedback" in u for u in api.calls)
 
 
-def test_check_langfuse_times_out() -> None:
-    def http_get(url: str, headers: dict[str, str]) -> dict[str, object]:
-        raise OSError("down")
-
-    with pytest.raises(AssertionError, match="Langfuse check failed"):
+@pytest.mark.parametrize(
+    "traces,scores",
+    [
+        # many other traces and feedback exist, but not for this run's trace
+        ({"old": {"id": "old"}}, [{"traceId": "old", "name": "user_feedback", "value": 1}]),
+        # trace exists but the feedback belongs to another trace
+        ({"abc": {"id": "abc"}}, [{"traceId": "old", "name": "user_feedback", "value": 1}]),
+        # trace exists, feedback exists but with the wrong value
+        ({"abc": {"id": "abc"}}, [{"traceId": "abc", "name": "user_feedback", "value": 0}]),
+        # feedback exists, trace does not
+        ({}, [{"traceId": "abc", "name": "user_feedback", "value": 1}]),
+    ],
+)
+def test_check_langfuse_ignores_global_state(
+    traces: dict[str, dict[str, object]], scores: list[dict[str, object]]
+) -> None:
+    with pytest.raises(AssertionError, match="trace abc"):
         check_langfuse(
-            "http://h", "pk", "sk", "abc", timeout_s=0, http_get=http_get, sleep=lambda _s: None
+            "http://h",
+            "pk",
+            "sk",
+            "abc",
+            timeout_s=0,
+            http_get=FakeLangfuseApi(traces, scores),
+            sleep=lambda _s: None,
         )
+
+
+def test_check_langfuse_requires_trace_id() -> None:
+    with pytest.raises(ValueError):
+        check_langfuse("http://h", "pk", "sk", "")

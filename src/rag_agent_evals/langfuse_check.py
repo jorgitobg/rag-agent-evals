@@ -1,6 +1,8 @@
-"""Assert (via Langfuse's public REST API) that traces and a feedback score arrived.
+"""Assert (via Langfuse's public REST API) that one specific run reached Langfuse.
 
-Used by the integration workflow; the HTTP layer is injectable so the logic is unit-tested.
+The check is bound to the ``trace_id`` produced by the run under test: that exact trace must exist
+and must carry the ``user_feedback`` score sent for it. Counting traces or scores globally would
+pass on leftovers from earlier runs. The HTTP layer is injectable so the logic is unit-tested.
 """
 
 from __future__ import annotations
@@ -8,11 +10,14 @@ from __future__ import annotations
 import base64
 import json
 import time
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from typing import Any
 
 HttpGet = Callable[[str, dict[str, str]], dict[str, Any]]
+
+SCORE_NAME = "user_feedback"
 
 
 def _urllib_get(url: str, headers: dict[str, str]) -> dict[str, Any]:  # pragma: no cover
@@ -28,31 +33,41 @@ def check_langfuse(
     secret_key: str,
     trace_id: str,
     *,
-    min_traces: int = 1,
+    expected_score: float = 1.0,
     timeout_s: float = 90.0,
     interval_s: float = 3.0,
     http_get: HttpGet = _urllib_get,
     sleep: Callable[[float], None] = time.sleep,
-) -> dict[str, int]:
-    """Poll until ``min_traces`` traces and a ``user_feedback`` score for ``trace_id`` exist."""
+) -> dict[str, Any]:
+    """Poll until trace ``trace_id`` exists and has a ``user_feedback`` score equal to
+    ``expected_score``; raise ``AssertionError`` on timeout. Other traces are ignored."""
+    if not trace_id:
+        raise ValueError("trace_id is required")
     token = base64.b64encode(f"{public_key}:{secret_key}".encode()).decode()
     headers = {"Authorization": f"Basic {token}"}
     base = host.rstrip("/")
+    tid = urllib.parse.quote(trace_id, safe="")
     deadline = time.monotonic() + timeout_s
-    traces = scores = 0
+    trace_found, values = False, []
     while True:
         try:
-            tr = http_get(f"{base}/api/public/traces?limit=100", headers)
-            sc = http_get(f"{base}/api/public/scores?name=user_feedback&limit=100", headers)
-            traces = len(tr.get("data", []))
-            scores = sum(1 for s in sc.get("data", []) if s.get("traceId") == trace_id)
-        except OSError:
-            traces = scores = 0
-        if traces >= min_traces and scores >= 1:
-            return {"traces": traces, "feedback_scores": scores}
+            trace = http_get(f"{base}/api/public/traces/{tid}", headers)
+            trace_found = trace.get("id") == trace_id
+            scores = http_get(
+                f"{base}/api/public/scores?traceId={tid}&name={SCORE_NAME}&limit=100", headers
+            )
+            values = [
+                s.get("value")
+                for s in scores.get("data", [])
+                if s.get("traceId") == trace_id and s.get("name") == SCORE_NAME
+            ]
+        except OSError:  # 404 until ingestion has caught up, connection errors while starting
+            trace_found, values = False, []
+        if trace_found and any(v == expected_score for v in values):
+            return {"trace_id": trace_id, "trace_found": True, "feedback_score": expected_score}
         if time.monotonic() >= deadline:
             raise AssertionError(
-                f"Langfuse check failed: traces={traces} (need {min_traces}), "
-                f"user_feedback scores for trace={scores} (need 1)"
+                f"Langfuse check failed for trace {trace_id}: trace_found={trace_found}, "
+                f"{SCORE_NAME} values on that trace={values} (expected {expected_score})"
             )
         sleep(interval_s)
