@@ -1,8 +1,8 @@
 {
   "meta": {
-    "git_sha": "f057a467b10fc99752c05d62c61d4a0d922d1e78",
+    "git_sha": "2445bf699accd6788ce64e293cc22b42a7818c6a",
     "dirty": true,
-    "timestamp": "2026-12-17T19:21:53Z",
+    "timestamp": "2026-12-17T20:11:58Z",
     "python": "3.14.9",
     "package_version": "0.1.0"
   },
@@ -11,7 +11,7 @@
     "embedder": "fake-hash-256",
     "reranker": "lexical-fake",
     "n_docs": 11,
-    "n_questions_answerable": 39
+    "n_questions_answerable": 49
   },
   "chunkers": {
     "fixed": {
@@ -24,42 +24,42 @@
       "mean_tokens": 101.2,
       "modes": {
         "bm25": {
-          "n_questions": 39,
-          "doc_hit@1": 1.0,
+          "n_questions": 49,
+          "doc_hit@1": 0.9796,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
-          "doc_mrr": 1.0,
-          "evidence_hit@1": 0.7692,
+          "doc_mrr": 0.9898,
+          "evidence_hit@1": 0.7347,
           "evidence_hit@3": 1.0,
           "evidence_hit@5": 1.0
         },
         "dense": {
-          "n_questions": 39,
-          "doc_hit@1": 0.8462,
-          "doc_hit@3": 0.9487,
+          "n_questions": 49,
+          "doc_hit@1": 0.8367,
+          "doc_hit@3": 0.9592,
           "doc_hit@5": 1.0,
-          "doc_mrr": 0.906,
-          "evidence_hit@1": 0.6667,
-          "evidence_hit@3": 0.8974,
-          "evidence_hit@5": 0.9487
+          "doc_mrr": 0.9048,
+          "evidence_hit@1": 0.6327,
+          "evidence_hit@3": 0.8776,
+          "evidence_hit@5": 0.9184
         },
         "rrf": {
-          "n_questions": 39,
-          "doc_hit@1": 0.9744,
+          "n_questions": 49,
+          "doc_hit@1": 0.9592,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
-          "doc_mrr": 0.9872,
-          "evidence_hit@1": 0.7692,
-          "evidence_hit@3": 0.9744,
-          "evidence_hit@5": 1.0
+          "doc_mrr": 0.9796,
+          "evidence_hit@1": 0.7347,
+          "evidence_hit@3": 0.9388,
+          "evidence_hit@5": 0.9796
         },
         "rrf+rerank": {
-          "n_questions": 39,
+          "n_questions": 49,
           "doc_hit@1": 1.0,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
           "doc_mrr": 1.0,
-          "evidence_hit@1": 0.8718,
+          "evidence_hit@1": 0.8163,
           "evidence_hit@3": 1.0,
           "evidence_hit@5": 1.0
         }
@@ -77,42 +77,42 @@
       "mean_tokens": 107.1,
       "modes": {
         "bm25": {
-          "n_questions": 39,
-          "doc_hit@1": 1.0,
+          "n_questions": 49,
+          "doc_hit@1": 0.9796,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
-          "doc_mrr": 1.0,
-          "evidence_hit@1": 0.8974,
+          "doc_mrr": 0.9898,
+          "evidence_hit@1": 0.8776,
           "evidence_hit@3": 1.0,
           "evidence_hit@5": 1.0
         },
         "dense": {
-          "n_questions": 39,
-          "doc_hit@1": 0.8718,
-          "doc_hit@3": 0.9744,
+          "n_questions": 49,
+          "doc_hit@1": 0.8163,
+          "doc_hit@3": 0.9796,
           "doc_hit@5": 1.0,
-          "doc_mrr": 0.9295,
-          "evidence_hit@1": 0.641,
-          "evidence_hit@3": 0.9231,
-          "evidence_hit@5": 0.9487
+          "doc_mrr": 0.8997,
+          "evidence_hit@1": 0.6327,
+          "evidence_hit@3": 0.898,
+          "evidence_hit@5": 0.9184
         },
         "rrf": {
-          "n_questions": 39,
-          "doc_hit@1": 1.0,
+          "n_questions": 49,
+          "doc_hit@1": 0.9592,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
-          "doc_mrr": 1.0,
-          "evidence_hit@1": 0.8462,
+          "doc_mrr": 0.9796,
+          "evidence_hit@1": 0.8163,
           "evidence_hit@3": 1.0,
           "evidence_hit@5": 1.0
         },
         "rrf+rerank": {
-          "n_questions": 39,
+          "n_questions": 49,
           "doc_hit@1": 1.0,
           "doc_hit@3": 1.0,
           "doc_hit@5": 1.0,
           "doc_mrr": 1.0,
-          "evidence_hit@1": 0.9744,
+          "evidence_hit@1": 0.9388,
           "evidence_hit@3": 1.0,
           "evidence_hit@5": 1.0
         }

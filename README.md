@@ -1,18 +1,22 @@
 # rag-agent-evals
 
-A small, fully reproducible **RAG + agent evaluation harness**: hybrid retrieval (BM25 + dense,
-fused with Reciprocal Rank Fusion, then a reranker), a LangGraph agent that must **cite or
-abstain**, per-run cost budgets, Langfuse v3 tracing, and an evaluation suite whose numbers are
-written by scripts, never by hand.
+A small **RAG + agent evaluation harness**: hybrid retrieval (BM25 + dense, fused with
+Reciprocal Rank Fusion, then a reranker), a LangGraph agent that must **cite or abstain**,
+per-run cost budgets, Langfuse v3 tracing, and an evaluation suite whose numbers are written by
+scripts, never by hand. The offline results are deterministic and CI re-checks them against the
+committed JSON; CI dependencies are pinned by hash (`requirements-dev.lock`). Runs against real
+models are *not* reproducible in that sense (hosted models, hardware): they are recorded, not
+re-derived.
 
 The corpus is deliberately tiny and public: 11 documents from the Spanish *Boletín Oficial del
 Estado* (BOE). The point is the engineering around the model — evaluation, failure handling,
 cost control, observability — not the corpus.
 
-> **Status.** Everything below the "Offline" heading runs and is tested with no network, no model
-> download and no API key. The real-model path (sentence-transformers, cross-encoder, pgvector,
-> Langfuse, OpenRouter providers) is implemented and wired into `integration.yml`, but it has
-> **not run yet**: see [Limitations](#limitations).
+> **Status.** The offline path (quickstart, tests, the committed results) runs with no network,
+> no model download and no API key. The real path (sentence-transformers, cross-encoder, pgvector,
+> Langfuse, OpenRouter providers) and `docker-compose.yml` are implemented and wired into
+> `integration.yml`, but **have never been executed**: the first real run is the first
+> integration run. See [Limitations](#limitations).
 
 ## What it demonstrates
 
@@ -25,7 +29,7 @@ cost control, observability — not the corpus.
 | Langfuse v3 trace per run, span per node, tags, `user_feedback` score hook | `observability.py` |
 | Offline evaluation: retrieval, claim-level faithfulness, abstention, latency, cost | `eval/` |
 | README table rendered from `results/*.json`; CI fails if it drifts | `eval/report.py` |
-| pgvector schema with HNSW index, Docker Compose with the Langfuse v3 stack | `migrations/`, `docker-compose.yml` |
+| pgvector schema with HNSW index, Docker Compose with the Langfuse v3 stack | `src/rag_agent_evals/migrations/`, `docker-compose.yml` |
 | Spec-driven development with GitHub spec-kit | `.specify/`, `specs/001-rag-agent-evals/` |
 
 ## Architecture
@@ -71,6 +75,7 @@ ask "¿Cuál es la capital de Francia?"` shows the abstain path.
 cp .env.example .env            # replace every <placeholder>; never commit .env
 pip install -e ".[real,dev]"     # sentence-transformers, psycopg, pgvector, langfuse v3
 docker compose up -d --wait      # pgvector + Langfuse v3 (web, worker, postgres, clickhouse, redis, minio)
+until curl -fsS http://127.0.0.1:3000/api/public/health; do sleep 3; done   # web/worker have no healthcheck
 set -a; . ./.env; set +a
 export RAG_DATABASE_URL="postgresql://rag:${RAG_PG_PASSWORD}@localhost:5433/rag"
 export LANGFUSE_PUBLIC_KEY="$LANGFUSE_INIT_PROJECT_PUBLIC_KEY" LANGFUSE_SECRET_KEY="$LANGFUSE_INIT_PROJECT_SECRET_KEY"
@@ -79,33 +84,65 @@ rag-agent-evals eval --real --provider openrouter --faithfulness llm-judge --out
 rag-agent-evals feedback --trace-id <id from `ask --json`> --score 1 --comment "good"
 ```
 
+**This compose file has not been executed yet** (the development host has no Docker); it is
+linted and structurally tested only, and the first real run will be `integration.yml`. It follows
+the upstream Langfuse v3.227.1 compose file, including one deliberate non-upstream choice: all
+images use explicit version tags and MinIO, which Chainguard only publishes as a rolling tag, is
+pinned by digest. Tags are mutable, so this is version pinning, not immutability. Upstream defines
+no healthcheck for `langfuse-web` / `langfuse-worker`, and neither does this file; readiness is
+polled from the host (the `curl` line above, a step in `integration.yml`).
+
 Models are OpenRouter ids and can be overridden with `RAG_PRIMARY_MODEL`, `RAG_SECOND_MODEL`
 (fallback) and `RAG_JUDGE_MODEL`. Without `LANGFUSE_*` variables tracing is a no-op and the
-Langfuse SDK is never imported.
+Langfuse SDK is never imported. `RAG_RUN_BUDGET_USD` (default `2.00`) is a hard cap on the
+*whole* `eval` run, answerers and judge together: calls are checked against it before they are
+made and the run aborts (exit code 3, nothing written) instead of overspending. `RAG_BUDGET_USD`
+(default `0.05`) caps a single question.
+
+### Running the integration workflow
+
+`integration.yml` is `workflow_dispatch` only (no schedule, never on pull requests) and guarded to
+this repository. Job `stack` uses no secrets. Job `providers` makes the paid calls and uses the
+GitHub Environment `integration`: **the repository owner must create that Environment, add
+required reviewers, and store `OPENROUTER_API_KEY` as an Environment secret** (Settings →
+Environments). Until then the job has no key, skips the provider step and spends nothing. The
+key is exposed to that single step only; every generated secret is masked with `::add-mask::`.
 
 ## How the evaluation works
 
 * **Dataset** (`data/eval/questions.jsonl`): each row has `answerable`, `gold_docs`, an `expect`
-  string and its `origin`. `origin = sovereign-rag` rows were hand-written for an earlier project
-  (answerable and out-of-corpus questions); `origin = derived` rows were written for this repo by
-  reading the same documents. A test checks that every gold id exists and that every `expect`
-  string occurs verbatim in its gold document, so labels cannot silently rot.
+  string, its `origin` and a `split`. `origin = sovereign-rag` rows were hand-written for an
+  earlier project (answerable and out-of-corpus questions); `origin = derived` rows were written
+  for this repo by reading the same documents. Both are `split = dev`: the questions the system,
+  its abstention gate and its thresholds were built and tuned on. `origin = heldout` rows
+  (`split = test`, 10 answerable and 7 out-of-corpus) were written afterwards, after the
+  thresholds were frozen, and were never used to choose anything; results are reported for both
+  splits. A test checks that every gold id exists and that every `expect` string occurs verbatim
+  in its gold document, so labels cannot silently rot.
 * **Retrieval**: *doc hit@k / MRR* (a chunk of the gold document is in the top-k) and *evidence
   hit@k* (a top-k chunk contains the expected string). With 11 documents the doc-level metric
-  saturates quickly; the evidence-level metric is chunker-independent and discriminates better.
+  saturates quickly; evidence hit@k discriminates better. It is defined for any chunker but is
+  sensitive to chunk size: longer chunks contain the string more often, so it favours chunkers
+  that produce longer chunks and is not a neutral comparison between them.
 * **Faithfulness** is claim level: the answer is split into sentences, each must cite a retrieved
   chunk, and the cited passages must cover the claim's content words and every number in it.
-  The offline scorer is lexical and deterministic. An optional **LLM judge** mode is available and
-  refuses to run if the judge model equals an answering model.
+  The offline scorer is lexical and deterministic. An optional **LLM judge** mode is available. It
+  refuses to run if the judge is in the same model *family* (provider prefix) as any answering
+  model, not only if the ids are equal, because judges favour text from their own family. The
+  answerers are Anthropic + Mistral, so the default judge is `openai/gpt-6-luna` (a third family,
+  priced in `pricing.py` from the public OpenRouter model list). A judge reply that is not
+  `SUPPORTED`/`UNSUPPORTED` (empty, truncated) is counted in the judge's error counter and scored
+  unsupported rather than silently trusted. The judge has not been run against the real API.
 * **Abstention** is scored on the out-of-corpus questions: precision (of abstentions, how many
   were right), recall (of out-of-corpus questions, how many were abstained) and the false-abstain
   rate on answerable ones.
 * **Cost and latency**: cost is the API-reported `usage.cost` when present, otherwise tokens ×
   the price table in `pricing.py` (source URL in the module docstring). Latency is wall-clock and
   therefore machine-dependent; it is excluded from drift checks.
-* **Reproducibility**: `results/*.json` hold config, git SHA, timestamp and per-question rows.
+* **Determinism check**: `results/*.json` hold config, git SHA, timestamp and per-question rows.
   CI re-runs the offline eval and compares everything except `meta` and latency, then re-renders
-  this table and fails if it differs.
+  this table and fails if it differs. That is a regression check for the offline doubles, not a
+  claim that real-model runs can be reproduced.
 
 ## Results
 
@@ -114,40 +151,42 @@ Langfuse SDK is never imported.
 
 These come from `FakeHashEmbedder`, `LexicalFakeReranker` and the extractive `FakeChatModel`. They check that the pipeline, metrics and abstention logic work; they say **nothing** about the quality of real models. Faithfulness is high by construction because the fake model quotes the passages.
 
-Config: chunker `fixed` (33 chunks), mode `rrf+rerank`, top-k 4, embedder `fake-hash-256`, reranker `lexical-fake` (gate 0.5), models `fake/extractive`. Dataset: 57 questions (39 answerable, 18 out-of-corpus). Price note: synthetic price for `fake/extractive` (not real money)
+The `dev` column is the question set the pipeline, the abstention gate and the verification/scorer thresholds were built and tuned on, so it is optimistic. The `test` column holds questions written afterwards and never used to choose anything; it is small (a handful of questions per cell), so read it as a sanity check on the dev numbers, not as a benchmark.
 
-| Metric | Value |
-|---|---|
-| Retrieval doc hit@1 / @3 / @5 | 100.0% / 100.0% / 100.0% |
-| Retrieval doc MRR | 1.000 |
-| Retrieval evidence hit@1 / @3 / @5 | 87.2% / 100.0% / 100.0% |
-| Answerable questions answered | 92.3% |
-| Expected string in answer | 66.7% |
-| Gold document cited | 94.4% |
-| Claim support (lexical-overlap>=0.8) | 61/61 = 100.0% |
-| Abstention precision / recall (out-of-corpus) | 83.3% / 83.3% |
-| False-abstain rate (answerable) | 7.7% |
-| Cost per query (USD) | 0.000380 |
-| Latency p50 / p95 (ms, machine-dependent) | 9.3 / 19.0 |
+Config: chunker `fixed` (33 chunks), mode `rrf+rerank`, top-k 4, embedder `fake-hash-256`, reranker `lexical-fake` (gate 0.5), models `fake/extractive`. Dataset: 74 questions (49 answerable, 25 out-of-corpus). Price note: synthetic price for `fake/extractive` (not real money)
 
-_Run at commit `f057a46`, 2026-12-17T19:21:49Z, Python 3.14.9._
+| Metric | dev (n=57) | test (n=17) |
+|---|---|---|
+| Retrieval doc hit@1 / @3 / @5 | 100.0% / 100.0% / 100.0% | 100.0% / 100.0% / 100.0% |
+| Retrieval doc MRR | 1.000 | 1.000 |
+| Retrieval evidence hit@1 / @3 / @5 | 87.2% / 100.0% / 100.0% | 60.0% / 100.0% / 100.0% |
+| Answerable questions answered | 92.3% | 90.0% |
+| Expected string in answer | 66.7% | 77.8% |
+| Gold document cited | 94.4% | 100.0% |
+| Claim support (lexical-overlap>=0.8) | 61/61 = 100.0% | 23/23 = 100.0% |
+| Abstention precision / recall (out-of-corpus) | 83.3% / 83.3% | 75.0% / 42.9% |
+| False-abstain rate (answerable) | 7.7% | 10.0% |
+| Cost per query (USD) | 0.000380 | 0.000478 |
+| Latency p50 / p95 (ms, machine-dependent) | 7.5 / 13.8 | 8.2 / 9.8 |
+
+_Run at commit `2445bf6`, 2026-12-17T20:11:56Z, Python 3.14.9._
 
 #### Chunker comparison (offline fixture embedder)
 
-Embedder `fake-hash-256`, reranker `lexical-fake`, 39 answerable questions. *Doc* = a chunk of the gold document is in the top-k; *Evidence* = a top-k chunk contains the expected answer string.
+Embedder `fake-hash-256`, reranker `lexical-fake`, 49 answerable questions. *Doc* = a chunk of the gold document is in the top-k; *Evidence* = a top-k chunk contains the expected answer string.
 
 | Chunker | Chunks | Mean tokens | Retrieval | Doc hit@1 | @3 | @5 | Doc MRR | Evidence @1 | @3 | @5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fixed | 33 | 101.2 | `bm25` | 100.0% | 100.0% | 100.0% | 1.000 | 76.9% | 100.0% | 100.0% |
-| fixed | 33 | 101.2 | `dense` | 84.6% | 94.9% | 100.0% | 0.906 | 66.7% | 89.7% | 94.9% |
-| fixed | 33 | 101.2 | `rrf` | 97.4% | 100.0% | 100.0% | 0.987 | 76.9% | 97.4% | 100.0% |
-| fixed | 33 | 101.2 | `rrf+rerank` | 100.0% | 100.0% | 100.0% | 1.000 | 87.2% | 100.0% | 100.0% |
-| semantic | 25 | 107.1 | `bm25` | 100.0% | 100.0% | 100.0% | 1.000 | 89.7% | 100.0% | 100.0% |
-| semantic | 25 | 107.1 | `dense` | 87.2% | 97.4% | 100.0% | 0.929 | 64.1% | 92.3% | 94.9% |
-| semantic | 25 | 107.1 | `rrf` | 100.0% | 100.0% | 100.0% | 1.000 | 84.6% | 100.0% | 100.0% |
-| semantic | 25 | 107.1 | `rrf+rerank` | 100.0% | 100.0% | 100.0% | 1.000 | 97.4% | 100.0% | 100.0% |
+| fixed | 33 | 101.2 | `bm25` | 98.0% | 100.0% | 100.0% | 0.990 | 73.5% | 100.0% | 100.0% |
+| fixed | 33 | 101.2 | `dense` | 83.7% | 95.9% | 100.0% | 0.905 | 63.3% | 87.8% | 91.8% |
+| fixed | 33 | 101.2 | `rrf` | 95.9% | 100.0% | 100.0% | 0.980 | 73.5% | 93.9% | 98.0% |
+| fixed | 33 | 101.2 | `rrf+rerank` | 100.0% | 100.0% | 100.0% | 1.000 | 81.6% | 100.0% | 100.0% |
+| semantic | 25 | 107.1 | `bm25` | 98.0% | 100.0% | 100.0% | 0.990 | 87.8% | 100.0% | 100.0% |
+| semantic | 25 | 107.1 | `dense` | 81.6% | 98.0% | 100.0% | 0.900 | 63.3% | 89.8% | 91.8% |
+| semantic | 25 | 107.1 | `rrf` | 95.9% | 100.0% | 100.0% | 0.980 | 81.6% | 100.0% | 100.0% |
+| semantic | 25 | 107.1 | `rrf+rerank` | 100.0% | 100.0% | 100.0% | 1.000 | 93.9% | 100.0% | 100.0% |
 
-_Run at commit `f057a46`, 2026-12-17T19:21:53Z, Python 3.14.9._
+_Run at commit `2445bf6`, 2026-12-17T20:11:58Z, Python 3.14.9._
 
 #### Real providers and models
 
@@ -169,13 +208,15 @@ _Pending first integration run._ No real-model, real-provider or Langfuse number
 * **Budget as a pre-call check.** Before each call the worst-case cost (prompt + max output
   tokens at the price table) must fit the remaining budget; otherwise that provider is skipped.
   Unknown models are priced pessimistically.
-* **Own BM25 (about 30 lines)** rather than a dependency: fewer moving parts and fully testable.
+* **Own BM25** (`retrieval/bm25.py`) rather than a dependency: fewer moving parts and fully
+  testable.
 * **Chunking.** Chunks are prefixed with the document title at index time, because many BOE
   paragraphs ("Plazo de presentación…") carry no entity name. Observations from the committed
   *fixture* run (see the chunker table; they depend on the hash embedder and 11 documents and
   should not be extrapolated): doc-level hit is saturated for the lexical modes, so evidence-level
   hit@1 is the informative column; the semantic chunker produced fewer, longer chunks than the
-  fixed window; and dense-only retrieval with the hash embedder is the weakest mode, which is
+  fixed window (which also favours it on the chunk-size-sensitive evidence metric); and
+  dense-only retrieval with the hash embedder is the weakest mode, which is
   expected for a lexical-feature embedder and says nothing about `multilingual-e5-small`.
 * **Langfuse v3 pinned.** The upstream compose now defaults to v4; this repo pins the v3 images and
   the `langfuse>=3,<4` SDK. Moving to v4 is a deliberate follow-up (see `specs/…/research.md`).
@@ -185,17 +226,33 @@ _Pending first integration run._ No real-model, real-provider or Langfuse number
 * **No real-model numbers exist yet.** The offline results use deterministic doubles: a hashed
   bag-of-words embedder, a lexical reranker and an extractive "LLM" that quotes passages. They
   validate the pipeline and the metrics, not model quality. Faithfulness is high by construction.
-* **The real path is untested on the author's machine** (no Docker, no model downloads there).
-  `docker-compose.yml`, `pgvector_store.py`, the sentence-transformers/cross-encoder adapters, the
-  OpenRouter transport and the Langfuse client wiring are linted and unit-tested only through
-  fakes; the first real execution will be `integration.yml` after the repository is public. The
-  real cross-encoder's abstention threshold is **not calibrated**.
-* **Tiny corpus, tuned on its own questions.** 11 documents from one BOE issue; the fixture
-  reranker's gate was chosen by looking at the score distribution of this dataset, with no held-out
-  set, so abstention numbers are optimistic. Some out-of-corpus questions are still answered and
-  some answerable ones are refused; the per-question rows in `results/` list them.
+* **The real path has never been executed** (the development host has no Docker and no model
+  downloads). `docker-compose.yml`, `pgvector_store.py`, the sentence-transformers/cross-encoder
+  adapters, the OpenRouter transport, the LLM judge and the Langfuse client wiring are linted and
+  unit-tested only through fakes; the first real execution will be `integration.yml`. Its health
+  polling, the pinned MinIO digest and the Langfuse v3 API paths used by `check-langfuse` are
+  untested assumptions until then. The real cross-encoder's abstention threshold is **not
+  calibrated**.
+* **Tiny corpus; the thresholds were tuned on the questions they are reported on.** 11 documents
+  from one BOE issue. Three numbers were set while looking at the `dev` questions and have no
+  held-out justification: the fixture reranker's abstention gate (moved from 0.6 to 0.5 after
+  inspecting this dataset's score distribution), the agent's claim-verification threshold (0.6)
+  and the lexical faithfulness scorer's threshold (0.8). The `dev` abstention numbers are
+  therefore optimistic. The `test` split was written afterwards to check exactly that, and it
+  does: abstention recall drops from 83.3% (dev) to 42.9% (test; 3 of 7 out-of-corpus questions
+  refused, the near-miss ones such as another town or a different fact of a known document are
+  answered). The thresholds were deliberately **not** re-tuned on it. With 17 questions the test
+  split is a sanity check, not a benchmark; the author also wrote both splits, from the same 11
+  documents. Per-question rows in `results/` list every wrong abstention and answer.
+* **The derived and held-out questions favour lexical retrieval.** Their `expect` strings are
+  literal spans of the source text (checked by a test), and the questions reuse the document's
+  own wording, so BM25 and the lexical reranker/fake model are structurally advantaged over dense
+  or paraphrase-heavy retrieval. Treat the chunker/mode comparison as a statement about this
+  dataset and these doubles, not about retrieval methods in general.
 * **Lexical faithfulness is a proxy.** It catches uncited claims and invented numbers, not
-  paraphrased contradictions. The LLM-judge mode addresses that but is itself unvalidated here.
+  paraphrased contradictions. The LLM-judge mode addresses that but is itself unvalidated here
+  (no agreement check against human labels), and the default judge is a reasoning-capable model
+  whose tiny `max_tokens` budget may truncate verdicts: those show up as judge errors.
 * **Answers are extractive in offline mode**, so "expected string in answer" under-reports what a
   generative model would do.
 * Not legal advice; the BOE texts are used as test data only.

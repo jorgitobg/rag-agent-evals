@@ -15,4 +15,5 @@ portfolio project maintained on a best-effort basis.
   guarded to the main repository. Workflow permissions are `contents: read`; actions are pinned by SHA.
 * The Docker Compose file binds every published port to `127.0.0.1` and refuses to start without
   secrets set (`${VAR:?}`); there are no default passwords.
-* History is scanned with `gitleaks` before releases.
+* The full git history is scanned with `gitleaks` on every push and pull request (`secrets-scan`
+  job in `ci.yml`, pinned and checksum-verified binary).

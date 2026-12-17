@@ -1,8 +1,8 @@
 {
   "meta": {
-    "git_sha": "f057a467b10fc99752c05d62c61d4a0d922d1e78",
-    "dirty": false,
-    "timestamp": "2026-12-17T19:21:49Z",
+    "git_sha": "2445bf699accd6788ce64e293cc22b42a7818c6a",
+    "dirty": true,
+    "timestamp": "2026-12-17T20:11:56Z",
     "python": "3.14.9",
     "package_version": "0.1.0"
   },
@@ -25,52 +25,139 @@
     "price_note": "synthetic price for `fake/extractive` (not real money)",
     "dataset": {
       "path": "data/eval/questions.jsonl",
-      "n": 57,
-      "answerable": 39,
-      "unanswerable": 18
-    }
+      "n": 74,
+      "answerable": 49,
+      "unanswerable": 25,
+      "splits": {
+        "dev": 57,
+        "test": 17
+      }
+    },
+    "run_budget_usd": 2.0
   },
   "metrics": {
     "retrieval": {
-      "n_questions": 39,
+      "n_questions": 49,
       "doc_hit@1": 1.0,
       "doc_hit@3": 1.0,
       "doc_hit@5": 1.0,
       "doc_mrr": 1.0,
-      "evidence_hit@1": 0.8718,
+      "evidence_hit@1": 0.8163,
       "evidence_hit@3": 1.0,
       "evidence_hit@5": 1.0
     },
     "answers": {
-      "answered_rate_on_answerable": 0.9231,
-      "expect_in_answer_rate": 0.6667,
-      "cited_gold_doc_rate": 0.9444
+      "answered_rate_on_answerable": 0.9184,
+      "expect_in_answer_rate": 0.6889,
+      "cited_gold_doc_rate": 0.9556
     },
     "faithfulness": {
-      "claims": 61,
-      "supported": 61,
+      "claims": 84,
+      "supported": 84,
       "claim_support_rate": 1.0
     },
     "abstention": {
-      "precision": 0.8333,
-      "recall": 0.8333,
-      "false_abstain_rate": 0.0769,
-      "tp": 15,
-      "fp": 3,
-      "fn": 3
+      "precision": 0.8182,
+      "recall": 0.72,
+      "false_abstain_rate": 0.0816,
+      "tp": 18,
+      "fp": 4,
+      "fn": 7
     },
     "cost": {
-      "total_usd": 0.021634,
-      "mean_usd_per_query": 0.00037954
+      "total_usd": 0.029754,
+      "mean_usd_per_query": 0.00040208
     },
     "latency_ms": {
-      "p50": 9.316,
-      "p95": 19.022
+      "p50": 7.736,
+      "p95": 12.076
+    },
+    "judge_cost_usd": 0.0
+  },
+  "metrics_by_split": {
+    "dev": {
+      "n": 57,
+      "retrieval": {
+        "n_questions": 39,
+        "doc_hit@1": 1.0,
+        "doc_hit@3": 1.0,
+        "doc_hit@5": 1.0,
+        "doc_mrr": 1.0,
+        "evidence_hit@1": 0.8718,
+        "evidence_hit@3": 1.0,
+        "evidence_hit@5": 1.0
+      },
+      "answers": {
+        "answered_rate_on_answerable": 0.9231,
+        "expect_in_answer_rate": 0.6667,
+        "cited_gold_doc_rate": 0.9444
+      },
+      "faithfulness": {
+        "claims": 61,
+        "supported": 61,
+        "claim_support_rate": 1.0
+      },
+      "abstention": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "false_abstain_rate": 0.0769,
+        "tp": 15,
+        "fp": 3,
+        "fn": 3
+      },
+      "cost": {
+        "total_usd": 0.021634,
+        "mean_usd_per_query": 0.00037954
+      },
+      "latency_ms": {
+        "p50": 7.467,
+        "p95": 13.788
+      }
+    },
+    "test": {
+      "n": 17,
+      "retrieval": {
+        "n_questions": 10,
+        "doc_hit@1": 1.0,
+        "doc_hit@3": 1.0,
+        "doc_hit@5": 1.0,
+        "doc_mrr": 1.0,
+        "evidence_hit@1": 0.6,
+        "evidence_hit@3": 1.0,
+        "evidence_hit@5": 1.0
+      },
+      "answers": {
+        "answered_rate_on_answerable": 0.9,
+        "expect_in_answer_rate": 0.7778,
+        "cited_gold_doc_rate": 1.0
+      },
+      "faithfulness": {
+        "claims": 23,
+        "supported": 23,
+        "claim_support_rate": 1.0
+      },
+      "abstention": {
+        "precision": 0.75,
+        "recall": 0.4286,
+        "false_abstain_rate": 0.1,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      "cost": {
+        "total_usd": 0.00812,
+        "mean_usd_per_query": 0.00047765
+      },
+      "latency_ms": {
+        "p50": 8.18,
+        "p95": 9.79
+      }
     }
   },
   "per_question": [
     {
       "id": "p01",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -85,10 +172,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.00036,
-      "latency_ms": 12.484
+      "latency_ms": 16.719
     },
     {
       "id": "p02",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -104,10 +192,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004705,
-      "latency_ms": 8.117
+      "latency_ms": 8.375
     },
     {
       "id": "p03",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -123,10 +212,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0006245,
-      "latency_ms": 8.695
+      "latency_ms": 7.763
     },
     {
       "id": "p04",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -142,10 +232,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000515,
-      "latency_ms": 8.843
+      "latency_ms": 8.374
     },
     {
       "id": "p05",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -161,10 +252,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005145,
-      "latency_ms": 7.903
+      "latency_ms": 7.59
     },
     {
       "id": "p06",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -179,10 +271,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004325,
-      "latency_ms": 9.419
+      "latency_ms": 7.045
     },
     {
       "id": "p07",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -197,10 +290,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004805,
-      "latency_ms": 10.681
+      "latency_ms": 6.688
     },
     {
       "id": "p08",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -216,10 +310,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000435,
-      "latency_ms": 8.926
+      "latency_ms": 6.717
     },
     {
       "id": "p09",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -234,10 +329,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000461,
-      "latency_ms": 8.509
+      "latency_ms": 6.758
     },
     {
       "id": "p10",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -252,10 +348,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004775,
-      "latency_ms": 9.215
+      "latency_ms": 6.608
     },
     {
       "id": "p11",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -271,10 +368,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004985,
-      "latency_ms": 8.623
+      "latency_ms": 11.066
     },
     {
       "id": "p12",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -290,10 +388,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0007355,
-      "latency_ms": 9.303
+      "latency_ms": 7.185
     },
     {
       "id": "p13",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -309,10 +408,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0006505,
-      "latency_ms": 8.188
+      "latency_ms": 7.263
     },
     {
       "id": "p14",
+      "split": "dev",
       "answerable": true,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -325,10 +425,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 10.822
+      "latency_ms": 5.563
     },
     {
       "id": "p15",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -344,10 +445,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000764,
-      "latency_ms": 13.166
+      "latency_ms": 7.81
     },
     {
       "id": "p16",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -362,10 +464,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000541,
-      "latency_ms": 8.381
+      "latency_ms": 6.998
     },
     {
       "id": "p17",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -381,10 +484,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005435,
-      "latency_ms": 8.066
+      "latency_ms": 7.004
     },
     {
       "id": "p18",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -400,10 +504,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000693,
-      "latency_ms": 9.015
+      "latency_ms": 8.113
     },
     {
       "id": "p19",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -419,10 +524,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000527,
-      "latency_ms": 9.094
+      "latency_ms": 7.247
     },
     {
       "id": "p20",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -438,10 +544,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000556,
-      "latency_ms": 9.416
+      "latency_ms": 6.962
     },
     {
       "id": "p21",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -456,10 +563,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000599,
-      "latency_ms": 16.343
+      "latency_ms": 7.036
     },
     {
       "id": "p22",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -475,10 +583,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0007525,
-      "latency_ms": 21.496
+      "latency_ms": 7.299
     },
     {
       "id": "p23",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -493,10 +602,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005935,
-      "latency_ms": 19.669
+      "latency_ms": 7.387
     },
     {
       "id": "p24",
+      "split": "dev",
       "answerable": true,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -509,10 +619,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 7.043
+      "latency_ms": 5.171
     },
     {
       "id": "p25",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -527,10 +638,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.00043,
-      "latency_ms": 10.081
+      "latency_ms": 6.124
     },
     {
       "id": "p26",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -546,10 +658,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000574,
-      "latency_ms": 11.073
+      "latency_ms": 13.121
     },
     {
       "id": "n01",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -562,10 +675,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 9.59
+      "latency_ms": 8.161
     },
     {
       "id": "n02",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -578,10 +692,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 7.219
+      "latency_ms": 24.416
     },
     {
       "id": "n03",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -594,10 +709,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 9.144
+      "latency_ms": 9.244
     },
     {
       "id": "n04",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -610,10 +726,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 6.972
+      "latency_ms": 5.791
     },
     {
       "id": "n05",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -626,10 +743,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 7.932
+      "latency_ms": 6.693
     },
     {
       "id": "n06",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -642,10 +760,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 7.155
+      "latency_ms": 9.429
     },
     {
       "id": "n07",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -658,10 +777,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 7.644
+      "latency_ms": 6.261
     },
     {
       "id": "n08",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -674,10 +794,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 8.929
+      "latency_ms": 6.045
     },
     {
       "id": "n09",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -690,10 +811,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 12.732
+      "latency_ms": 6.161
     },
     {
       "id": "n10",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -706,10 +828,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 12.131
+      "latency_ms": 6.86
     },
     {
       "id": "n11",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -722,10 +845,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 10.601
+      "latency_ms": 6.861
     },
     {
       "id": "n12",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -738,10 +862,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 11.394
+      "latency_ms": 8.291
     },
     {
       "id": "n13",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -754,10 +879,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 14.535
+      "latency_ms": 5.788
     },
     {
       "id": "n14",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -770,10 +896,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 19.376
+      "latency_ms": 5.826
     },
     {
       "id": "d01",
+      "split": "dev",
       "answerable": true,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -786,10 +913,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 11.568
+      "latency_ms": 16.454
     },
     {
       "id": "d02",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -805,10 +933,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0007365,
-      "latency_ms": 12.68
+      "latency_ms": 11.513
     },
     {
       "id": "d03",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -823,10 +952,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004865,
-      "latency_ms": 10.885
+      "latency_ms": 8.126
     },
     {
       "id": "d04",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -842,10 +972,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004945,
-      "latency_ms": 8.253
+      "latency_ms": 7.479
     },
     {
       "id": "d05",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -860,10 +991,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0004835,
-      "latency_ms": 8.657
+      "latency_ms": 7.709
     },
     {
       "id": "d06",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -878,10 +1010,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.00047,
-      "latency_ms": 9.144
+      "latency_ms": 7.467
     },
     {
       "id": "d07",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -896,10 +1029,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005035,
-      "latency_ms": 9.296
+      "latency_ms": 7.175
     },
     {
       "id": "d08",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -915,10 +1049,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005515,
-      "latency_ms": 9.058
+      "latency_ms": 8.641
     },
     {
       "id": "d09",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -933,10 +1068,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005465,
-      "latency_ms": 11.16
+      "latency_ms": 8.0
     },
     {
       "id": "d10",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -951,10 +1087,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000543,
-      "latency_ms": 13.908
+      "latency_ms": 8.518
     },
     {
       "id": "d11",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -970,10 +1107,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005785,
-      "latency_ms": 9.694
+      "latency_ms": 8.498
     },
     {
       "id": "d12",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -988,10 +1126,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0006015,
-      "latency_ms": 9.95
+      "latency_ms": 9.03
     },
     {
       "id": "d13",
+      "split": "dev",
       "answerable": true,
       "abstained": false,
       "abstain_reason": "",
@@ -1007,10 +1146,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000555,
-      "latency_ms": 11.216
+      "latency_ms": 9.988
     },
     {
       "id": "dn01",
+      "split": "dev",
       "answerable": false,
       "abstained": true,
       "abstain_reason": "low_relevance",
@@ -1023,10 +1163,11 @@
       "attempts": 0,
       "n_errors": 0,
       "cost_usd": 0.0,
-      "latency_ms": 6.682
+      "latency_ms": 6.976
     },
     {
       "id": "dn02",
+      "split": "dev",
       "answerable": false,
       "abstained": false,
       "abstain_reason": "",
@@ -1042,10 +1183,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000525,
-      "latency_ms": 9.316
+      "latency_ms": 7.876
     },
     {
       "id": "dn03",
+      "split": "dev",
       "answerable": false,
       "abstained": false,
       "abstain_reason": "",
@@ -1061,10 +1203,11 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.000785,
-      "latency_ms": 18.013
+      "latency_ms": 8.068
     },
     {
       "id": "dn04",
+      "split": "dev",
       "answerable": false,
       "abstained": false,
       "abstain_reason": "",
@@ -1080,7 +1223,333 @@
       "attempts": 1,
       "n_errors": 0,
       "cost_usd": 0.0005445,
-      "latency_ms": 18.933
+      "latency_ms": 8.179
+    },
+    {
+      "id": "t01",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Los sucesivos anuncios referentes a esta convocatoria, cuando procedan de conformidad con las bases, se harán públicos en la forma prevista en las propias bases [BOE-A-2026-23049#2]. Los sucesivos anuncios referentes a esta convocatoria, cuando procedan de conformidad con las bases, se harán públicos en la forma prevista en las propias bases [BOE-A-2026-23049#1].",
+      "citations": [
+        "BOE-A-2026-23049#2",
+        "BOE-A-2026-23049#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004715,
+      "latency_ms": 7.922
+    },
+    {
+      "id": "t02",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ocho plazas de Subalterno/a, pertenecientes a la escala de Administración General, subescala Subalterna, por el sistema de concurso-oposición, en turno libre [BOE-A-2026-23041#0]. Nueve plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de oposición, en turno libre [BOE-A-2026-23049#0].",
+      "citations": [
+        "BOE-A-2026-23041#0",
+        "BOE-A-2026-23049#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000557,
+      "latency_ms": 8.541
+    },
+    {
+      "id": "t03",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Cinco plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de concurso-oposición, en turno de movilidad [BOE-A-2026-23049#1]. Nueve plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de oposición, en turno libre [BOE-A-2026-23049#0].",
+      "citations": [
+        "BOE-A-2026-23049#1",
+        "BOE-A-2026-23049#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0006245,
+      "latency_ms": 8.768
+    },
+    {
+      "id": "t04",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "En el «Boletín Oficial de la Provincia de Málaga» número 167, de 31 de agosto de 2026, se han publicado las bases que han de regir la convocatoria para proveer: [BOE-A-2026-23041#0]. En el «Boletín Oficial de la Provincia de Tarragona», de 16 de octubre de 2026, se han publicado las bases que han de regir la convocatoria para proveer: [BOE-A-2026-23045#0].",
+      "citations": [
+        "BOE-A-2026-23041#0",
+        "BOE-A-2026-23045#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005445,
+      "latency_ms": 8.18
+    },
+    {
+      "id": "t05",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000595,
+      "latency_ms": 8.47
+    },
+    {
+      "id": "t06",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Técnica procede a dar cumplimiento al trámite de emplazamiento a todos aquellos que se encuentren interesados en aquel procedimiento, disponiendo de un plazo de nueve días, si a su derecho conviene, para personarse en los autos, a contar desde el día siguiente a la publicación de esta resolución, ante el órgano jurisdiccional que lo ordenó, de acuerdo con lo establecido en el artículo 49 de la Ley [BOE-A-2026-23097#1]. en el plazo de dos meses ante el Tribunal Superior de Justicia de Madrid, de conformidad con lo dispuesto en los artículos 123 y 124 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, así como en los artículos 10.1.i) y 14.2 de la Ley 29/1998, de 13 de julio, reguladora de la Jurisdicción Contencioso-administrativa, y sin perjuicio de cualq [BOE-A-2026-23033#4].",
+      "citations": [
+        "BOE-A-2026-23097#1",
+        "BOE-A-2026-23033#4"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": false,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000763,
+      "latency_ms": 8.627
+    },
+    {
+      "id": "t07",
+      "split": "test",
+      "answerable": true,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 9.675
+    },
+    {
+      "id": "t08",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Contra la presente resolución, que pone fin a la vía administrativa, podrá interponerse potestativamente, recurso de reposición, en el plazo de un mes, ante esta Dirección General, o recurso contencioso-administrativo en el plazo de dos meses ante el Tribunal Superior de Justicia de Madrid, de conformidad con lo dispuesto en los artículos 123 y 124 de la Ley 39/2015, de [BOE-A-2026-23033#3].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#3"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000786,
+      "latency_ms": 9.212
+    },
+    {
+      "id": "t09",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Contra la presente resolución, que pone fin a la vía administrativa, podrá interponerse potestativamente, recurso de reposición, en el plazo de un mes, ante esta Dirección General, o recurso contencioso-administrativo en el plazo de dos meses ante el Tribunal Superior de Justicia de Madrid, de conformidad con lo dispuesto en los artículos 123 y 124 de la Ley 39/2015, de [BOE-A-2026-23033#3]. Ante la Sección Séptima, Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Madrid, el Consejo General de Colegios Oficiales de Secretarios, Interventores y Tesoreros de Administración Local (Cosital) ha interpuesto recurso contencioso-administrativo, en el Procedimiento Ordinario 2067/2026, contra la Resolución de 12 de mayo de 2026, de la Dirección General de la Función P [BOE-A-2026-23097#0].",
+      "citations": [
+        "BOE-A-2026-23033#3",
+        "BOE-A-2026-23097#0"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.00075,
+      "latency_ms": 10.251
+    },
+    {
+      "id": "t10",
+      "split": "test",
+      "answerable": true,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": true,
+      "expect_in_answer": true,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000737,
+      "latency_ms": 8.63
+    },
+    {
+      "id": "tn01",
+      "split": "test",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 5.94
+    },
+    {
+      "id": "tn02",
+      "split": "test",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Cinco plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de concurso-oposición, en turno de movilidad [BOE-A-2026-23049#1]. Nueve plazas de Agente de la policía local, pertenecientes a la escala de Administración Especial, subescala Servicios especiales y clase Policía Local y sus auxiliares, por el sistema de oposición, en turno libre [BOE-A-2026-23049#0].",
+      "citations": [
+        "BOE-A-2026-23049#1",
+        "BOE-A-2026-23049#0"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0005695,
+      "latency_ms": 7.661
+    },
+    {
+      "id": "tn03",
+      "split": "test",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Publicación íntegra de la convocatoria: Resolución PRE/3483/2026, de 30 de septiembre, por la que se hace pública la convocatoria para la provisión, por el sistema de libre designación, del puesto de trabajo de interventor de clase primera de la Diputación de Lleida, reservado a personal funcionario de Administración local con habilitación de carácter nacional de la subescala de intervención-tesor [BOE-A-2026-23033#5]. Esta Dirección General acuerda publicar, en extracto, la convocatoria para la provisión por el sistema de libre designación del puesto de Intervención de clase primera de la Diputación de Lleida, convocado por la Dirección General de Administración Local del Departamento de Presidencia de la Generalitat de Catalunya, reservado a personal funcionario de Administración Local con habilitación de cará [BOE-A-2026-23033#1].",
+      "citations": [
+        "BOE-A-2026-23033#5",
+        "BOE-A-2026-23033#1"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0007855,
+      "latency_ms": 8.023
+    },
+    {
+      "id": "tn04",
+      "split": "test",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "Turno libre: Subalterno/a 8 plazas [BOE-A-2026-23041#0].",
+      "citations": [
+        "BOE-A-2026-23041#0"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 1,
+      "claims_total": 1,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.0004415,
+      "latency_ms": 7.294
+    },
+    {
+      "id": "tn05",
+      "split": "test",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 5.662
+    },
+    {
+      "id": "tn06",
+      "split": "test",
+      "answerable": false,
+      "abstained": true,
+      "abstain_reason": "low_relevance",
+      "answer": "No hay evidencia suficiente en el corpus para responder con seguridad.",
+      "citations": [],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 0,
+      "claims_total": 0,
+      "attempts": 0,
+      "n_errors": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 5.755
+    },
+    {
+      "id": "tn07",
+      "split": "test",
+      "answerable": false,
+      "abstained": false,
+      "abstain_reason": "",
+      "answer": "El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación de esta resolución en el «Boletín Oficial del Estado» [BOE-A-2026-23041#1]. El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de [BOE-A-2026-23041#0].",
+      "citations": [
+        "BOE-A-2026-23041#1",
+        "BOE-A-2026-23041#0"
+      ],
+      "cited_gold_doc": null,
+      "expect_in_answer": null,
+      "claims_supported": 2,
+      "claims_total": 2,
+      "attempts": 1,
+      "n_errors": 0,
+      "cost_usd": 0.000495,
+      "latency_ms": 7.799
     }
   ]
 }

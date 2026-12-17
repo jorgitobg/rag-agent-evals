@@ -12,7 +12,11 @@
 - **OpenRouter model ids and prices** were read from the public model list
   (`https://openrouter.ai/api/v1/models`, no API key needed). Defaults: answerer
   `anthropic/claude-sonnet-5.5`, second provider `mistralai/mistral-medium-3-5`, judge
-  `anthropic/claude-haiku-5.5`. Prices in `src/rag_agent_evals/pricing.py` are copies of that list
+  `openai/gpt-6-luna` (a third family, to avoid self-preference bias; $0.1/$0.5 per MTok, read
+  2026-12-17). Prices in `src/rag_agent_evals/pricing.py` are copies of that list
   and are only a fallback: costs use the API `usage.cost` field when present.
+- **MinIO image**: Chainguard publishes only a rolling `latest`, so the compose pins the multi-arch
+  index digest (`sha256:2ef0154c...fae5`, resolved from `cgr.dev` on 2026-12-17). Langfuse web and
+  worker define no healthcheck upstream (v3.227.1 compose), so none is invented here.
 - **pgvector image**: `pgvector/pgvector:0.8.7-pg17` (tag verified).
 - **Python**: 3.14 on the dev host; package requires >=3.12 (CI matrix 3.12 and 3.14).

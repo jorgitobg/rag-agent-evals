@@ -22,12 +22,12 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 - [x] T012 [P] [US1] BM25 and RRF (`retrieval/bm25.py`, `retrieval/fusion.py`)
 - [x] T013 [P] [US1] Reranker protocol, lexical fake, cross-encoder adapter (`rerank.py`)
 - [x] T014 [US1] HybridRetriever (`retrieval/hybrid.py`)
-- [x] T015 [P] [US1] pgvector store + migration with HNSW (`pgvector_store.py`, `migrations/001_init.sql`)
+- [x] T015 [P] [US1] pgvector store + migration with HNSW (`pgvector_store.py`, packaged `migrations/001_init.sql`)
 
 ## Phase 4: US2 Agent (P1)
 - [x] T016 [P] [US2] ChatModel protocol, FakeChatModel, scripted failing model (`providers/`)
 - [x] T017 [P] [US2] OpenRouter adapter with injectable transport (`providers/openrouter.py`)
-- [x] T018 [US2] Typed state, retrieve tool, nodes (`agent/state.py`, `agent/tools.py`, `agent/nodes.py`)
+- [x] T018 [US2] Typed state, retrieve tool, nodes (`agent/state.py`, `agent/tools.py`; node functions live in `agent/graph.py`)
 - [x] T019 [US2] Graph: retries/backoff, fallback, budget, verify, abstain (`agent/graph.py`)
 
 ## Phase 5: US3 Observability (P2)
@@ -46,4 +46,10 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 - [x] T028 [P] [US5] `.github/workflows/ci.yml`
 - [x] T029 [P] [US5] `.github/workflows/integration.yml`
 - [x] T030 [US5] README, SECURITY.md, CONTRIBUTING.md
-- [x] T031 Final verification: tests, coverage, gitleaks, identity, workflow lint (`docs/HANDOFF.md` if anything remains)
+- [x] T031 Final verification: tests, coverage, gitleaks, identity, workflow lint
+
+## Phase 8: Pre-publication review fixes
+- [x] T032 Judge family guard + `openai/gpt-6-luna` default, run-level budget (`RunBudget`), dev/test split
+- [x] T033 Compose: MinIO by digest, honest wording, no invented healthchecks; integration.yml dispatch-only, Environment, step-scoped key, masked secrets
+- [x] T034 `check-langfuse` bound to the run's trace id; migrations packaged as resources
+- [x] T035 CI: gitleaks full-history job, hash-locked dependencies

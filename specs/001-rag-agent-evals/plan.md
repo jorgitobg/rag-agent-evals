@@ -34,20 +34,29 @@ src/rag_agent_evals/
   embeddings.py rerank.py vectorstore.py pgvector_store.py
   retrieval/{bm25,fusion,hybrid}.py
   providers/{base,fake,openrouter}.py
-  agent/{state,tools,nodes,graph}.py
+  agent/{state,tools,prompts,resilience,graph}.py   # graph.py holds the node functions
   observability.py langfuse_check.py
   eval/{dataset,metrics,faithfulness,runner,report}.py
   cli.py
-data/boe/ data/eval/questions.jsonl migrations/001_init.sql results/ docker-compose.yml
+data/boe/ data/eval/questions.jsonl results/ docker-compose.yml
+# schema ships as package data: src/rag_agent_evals/migrations/001_init.sql (importlib.resources)
 .github/workflows/{ci,integration}.yml
 ```
 
 ## Key decisions
-- Own BM25 (35 lines, testable, no extra dependency) instead of `rank-bm25`.
+- Own BM25 (small, testable, no extra dependency) instead of `rank-bm25`.
 - RRF with k=60: score-free fusion, no calibration between BM25 and cosine scores.
 - Reranker stage also provides the abstention gate (`min_relevance`), calibrated per reranker.
-- Evidence-hit metric: a chunk counts when it contains the question's `expect` string, which is
-  chunker-independent and makes chunkers comparable (doc-level hit is nearly trivial on 11 docs).
+- Evidence-hit metric: a chunk counts when it contains the question's `expect` string. It is
+  defined for any chunker (doc-level hit is nearly trivial on 11 docs) but is sensitive to chunk
+  size: longer chunks contain the string more often, so it favours chunkers with longer chunks.
+- Judge independence: the LLM judge must be in a different model *family* (provider prefix) from
+  every answerer; default judge `openai/gpt-6-luna` vs. Anthropic + Mistral answerers.
+- Spend control: per-question `BudgetGuard` plus a run-level `RunBudget` (default $2.00) shared by
+  answerers and judge; the run aborts rather than overspend.
+- Questions carry `split = dev | test`; thresholds were tuned on `dev` only, results are reported
+  for both. `test` is small and written by the same author: a sanity check, not a benchmark.
+- Dependencies for CI are installed from `requirements-dev.lock` with `--require-hashes`.
 - Results JSON separates deterministic `metrics` from machine-dependent `latency_ms` and `meta`;
   CI re-runs the offline eval and compares only the deterministic block.
 - Langfuse v3 pinned (see research.md).

@@ -13,4 +13,7 @@
 4. Follow the spec-kit flow in `specs/`: update `spec.md`/`plan.md` when behaviour changes and tick
    `tasks.md` in the commit that completes a task.
 5. Conventional commits (`feat:`, `fix:`, `docs:`, `ci:`, `test:`, `chore:`).
-6. Offline tests must stay offline: no network, model downloads or Docker.
+6. Offline tests must stay offline: no network, model downloads or Docker. CI installs from
+   `requirements-dev.lock` with `--require-hashes`; regenerate it with
+   `uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 --generate-hashes -o requirements-dev.lock`
+   when dependencies change. Run the secrets scan locally with `gitleaks git --redact .`.

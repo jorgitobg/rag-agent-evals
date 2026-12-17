@@ -49,13 +49,21 @@ run offline and produce hit@k / MRR per chunker and per retrieval configuration.
 2. The eval reports hit@1/3/5, MRR, claim-level faithfulness, abstention precision/recall,
    latency p50/p95 and cost per query, and writes `results/*.json` with config, git SHA, timestamp.
 3. The README results table is rendered from `results/*.json` between markers; CI fails on drift.
-4. An optional LLM-judge faithfulness mode refuses to run with the answering model as judge.
+4. An optional LLM-judge faithfulness mode refuses to run when the judge is in the same model
+   family as any answering model (not only the same id); the default judge is a third family.
+5. Every question has a `split` (`dev`/`test`); results report both, and the README discloses which
+   thresholds were tuned on `dev` and that `test` is small.
+6. A run-level budget (`RAG_RUN_BUDGET_USD`, default 2.00) covers answerers and judge; exceeding it
+   aborts the run (exit code 3) without writing results.
 
 ### User Story 5 - Run the real stack and CI (Priority: P2)
-1. `docker compose up` brings up pgvector Postgres and the Langfuse v3 self-host stack with healthchecks.
+1. `docker compose up` brings up pgvector Postgres and the Langfuse v3 self-host stack. Services
+   have healthchecks except `langfuse-web`/`langfuse-worker` (none upstream): their readiness is
+   polled over HTTP. The file has not been executed before the first integration run.
 2. `ci.yml` runs lint, types, unit tests with coverage gate, offline eval and drift check.
-3. `integration.yml` (manual/weekly, main repo only) runs real embedder/reranker/pgvector/Langfuse,
-   optionally real providers if `OPENROUTER_API_KEY` exists, asserts traces and a feedback score
+3. `integration.yml` (`workflow_dispatch` only, main repo only) runs real embedder/reranker/
+   pgvector/Langfuse in a secret-free job and, in a second job bound to the `integration`
+   Environment, real providers; it asserts that *the run's own trace* and its `user_feedback` score
    reached Langfuse, and uploads results.
 
 ## Requirements
@@ -69,16 +77,20 @@ run offline and produce hit@k / MRR per chunker and per retrieval configuration.
   adapter with primary + second provider, ids overridable by env; price table with source URL.
 - **FR-005** Langfuse v3 tracing with no-op fallback, feedback score hook and CLI.
 - **FR-006** Metrics: retrieval, faithfulness (lexical + optional LLM judge), abstention, latency, cost.
-- **FR-007** Reproducible results JSON and generated README table with drift check.
-- **FR-008** Docker Compose (pgvector + Langfuse v3 stack, pinned, healthchecks) and `.env.example`.
-- **FR-009** CI workflows as above, least-privilege permissions, pinned actions.
+- **FR-007** Deterministic offline results JSON and generated README table with drift check.
+- **FR-008** Docker Compose (pgvector + Langfuse v3 stack; explicit version tags, never `latest`,
+  MinIO pinned by digest; healthchecks where upstream defines them) and `.env.example`. Tags are
+  mutable: this is version pinning, not immutability.
+- **FR-009** CI workflows as above, least-privilege permissions, pinned actions, hash-checked
+  dependency lock, and a gitleaks full-history scan (pinned, checksum-verified binary).
 - **FR-010** Honest README, SECURITY.md, CONTRIBUTING.md, NOTICE/DATA.md attribution.
 
 ## Success Criteria
 - **SC-001** `pytest` passes offline with core coverage >= 85%.
 - **SC-002** The offline eval is bit-for-bit deterministic for all metrics except latency.
 - **SC-003** README table equals the render of `results/*.json` (checked in CI).
-- **SC-004** No secret, personal path or host identifier in the tree or in history (gitleaks clean).
+- **SC-004** No secret, personal path or host identifier in the tree or in history (gitleaks clean,
+  enforced by the `secrets-scan` CI job).
 
 ## Out of Scope / Known Limits
 - Corpus is 11 documents from one BOE issue: scores are easy to saturate and not indicative of

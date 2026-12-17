@@ -1,4 +1,4 @@
-"""Okapi BM25 over chunk index text (own implementation: ~30 lines, fully testable)."""
+"""Okapi BM25 over chunk index text (own implementation, no dependency, unit-tested)."""
 
 from __future__ import annotations
 
