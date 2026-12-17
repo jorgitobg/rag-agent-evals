@@ -1,11 +1,15 @@
 name: integration
 
-# Real stack: pgvector + Langfuse v3 (Docker), real embedder and reranker on CPU, optionally real
-# providers. Manual or weekly, main repository only, never on pull requests (it can spend money).
+# Real stack: pgvector + Langfuse v3 (Docker), real embedder and reranker on CPU.
+# Manual only (workflow_dispatch), main repository only, never on pull requests, never on a
+# schedule: the `providers` job spends money, so a human must start it and, through the
+# `integration` Environment, approve it.
+#
+# One-time setup by the repository owner (Settings -> Environments -> New environment):
+#   name `integration`, add *required reviewers*, and store OPENROUTER_API_KEY as an
+#   *environment* secret there (not as a repository secret).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 5 * * 1"
 
 permissions:
   contents: read
@@ -15,13 +19,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  integration:
+  stack:
+    # No secrets here: real embedder/reranker/pgvector/Langfuse with the extractive fake LLM.
     if: github.repository == 'jorgitobg/rag-agent-evals'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      RAG_DATABASE_URL: postgresql://rag:ci-pg-secret@localhost:5433/rag
       LANGFUSE_HOST: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,65 +38,110 @@ jobs:
         run: |
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e ".[real,dev]"
-      - name: Generate throwaway secrets for this run
+      - name: Generate throwaway secrets for this run (masked before use)
         run: |
+          gen() { # gen NAME BYTES [PREFIX]: random value, masked first, then written to .env
+            v="$3$(openssl rand -hex "$2")"
+            echo "::add-mask::$v"
+            printf '%s=%s\n' "$1" "$v" >> .env
+          }
+          : > .env
+          gen RAG_PG_PASSWORD 16
+          gen LANGFUSE_NEXTAUTH_SECRET 32
+          gen LANGFUSE_SALT 16
+          gen LANGFUSE_ENCRYPTION_KEY 32
+          gen LANGFUSE_PG_PASSWORD 16
+          gen LANGFUSE_CLICKHOUSE_PASSWORD 16
+          gen LANGFUSE_REDIS_AUTH 16
+          gen LANGFUSE_MINIO_PASSWORD 16
+          gen LANGFUSE_INIT_PROJECT_PUBLIC_KEY 8 pk-lf-ci-
+          gen LANGFUSE_INIT_PROJECT_SECRET_KEY 16 sk-lf-ci-
+          gen LANGFUSE_INIT_USER_PASSWORD 16
+          echo "LANGFUSE_INIT_USER_EMAIL=ci@example.invalid" >> .env
+          pg=$(sed -n 's/^RAG_PG_PASSWORD=//p' .env)
+          url="postgresql://rag:${pg}@localhost:5433/rag"
+          echo "::add-mask::$url"
           {
-            echo "RAG_PG_PASSWORD=ci-pg-secret"
-            echo "LANGFUSE_NEXTAUTH_SECRET=$(openssl rand -hex 32)"
-            echo "LANGFUSE_SALT=$(openssl rand -hex 16)"
-            echo "LANGFUSE_ENCRYPTION_KEY=$(openssl rand -hex 32)"
-            echo "LANGFUSE_PG_PASSWORD=$(openssl rand -hex 16)"
-            echo "LANGFUSE_CLICKHOUSE_PASSWORD=$(openssl rand -hex 16)"
-            echo "LANGFUSE_REDIS_AUTH=$(openssl rand -hex 16)"
-            echo "LANGFUSE_MINIO_PASSWORD=$(openssl rand -hex 16)"
-            echo "LANGFUSE_INIT_PROJECT_PUBLIC_KEY=pk-lf-ci-public"
-            echo "LANGFUSE_INIT_PROJECT_SECRET_KEY=sk-lf-ci-$(openssl rand -hex 16)"
-            echo "LANGFUSE_INIT_USER_EMAIL=ci@example.invalid"
-            echo "LANGFUSE_INIT_USER_PASSWORD=$(openssl rand -hex 16)"
-          } > .env
-          sed -n 's/^LANGFUSE_INIT_PROJECT_SECRET_KEY=//p' .env | while read -r v; do echo "::add-mask::$v"; done
-          {
-            echo "LANGFUSE_PUBLIC_KEY=pk-lf-ci-public"
+            echo "RAG_DATABASE_URL=$url"
+            echo "LANGFUSE_PUBLIC_KEY=$(sed -n 's/^LANGFUSE_INIT_PROJECT_PUBLIC_KEY=//p' .env)"
             echo "LANGFUSE_SECRET_KEY=$(sed -n 's/^LANGFUSE_INIT_PROJECT_SECRET_KEY=//p' .env)"
           } >> "$GITHUB_ENV"
       - name: Start pgvector and Langfuse v3
         run: docker compose --env-file .env up -d --wait --wait-timeout 300
+      - name: Wait for Langfuse web (the compose file defines no healthcheck for it, as upstream)
+        run: |
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/public/health > /dev/null; then exit 0; fi
+            sleep 5
+          done
+          docker compose --env-file .env logs --tail 50 langfuse-web langfuse-worker
+          echo "Langfuse web did not become healthy in 5 minutes" >&2
+          exit 1
       - name: Ingest corpus into pgvector (real embedder)
         run: rag-agent-evals ingest --real
       - name: Chunker comparison, real embedder and reranker
         run: rag-agent-evals compare-chunkers --real --out results/integration-chunker-comparison.json
-      - name: Full eval, real retrieval + extractive fake LLM (always runs)
+      - name: Full eval, real retrieval + extractive fake LLM
         run: >
           rag-agent-evals eval --real --provider fake --chunker semantic
           --out results/integration-fake-llm.json
-      - name: Full eval with real providers and LLM judge
-        id: providers
-        run: |
-          if [ -z "$OPENROUTER_API_KEY" ]; then
-            echo "### Provider comparison SKIPPED" >> "$GITHUB_STEP_SUMMARY"
-            echo "Secret \`OPENROUTER_API_KEY\` is not set: only the fake-LLM integration run was executed." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          rag-agent-evals eval --real --provider openrouter --faithfulness llm-judge \
-            --chunker semantic --out results/integration-openrouter.json
-      - name: Online eval hook, trace + user_feedback score reach Langfuse
+      - name: Online eval hook, this run's trace and its user_feedback score reach Langfuse
         run: |
           out=$(rag-agent-evals ask --real --json "¿Cuántas plazas de Subalterno convoca el Ayuntamiento de Torrox?")
           trace_id=$(echo "$out" | python -c 'import json,sys; print(json.load(sys.stdin)["trace_id"] or "")')
           test -n "$trace_id" || { echo "no trace_id returned: Langfuse tracing inactive"; exit 1; }
           rag-agent-evals feedback --trace-id "$trace_id" --score 1 --comment "integration check"
-          rag-agent-evals check-langfuse --trace-id "$trace_id" --min-traces 1 | tee -a "$GITHUB_STEP_SUMMARY"
+          rag-agent-evals check-langfuse --trace-id "$trace_id" --expected-score 1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Job summary
         if: always()
         run: |
-          echo "### Integration run" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Integration run (stack, no paid providers)" >> "$GITHUB_STEP_SUMMARY"
           ls -1 results/integration-*.json 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: integration-results
+          name: integration-results-stack
           path: results/integration-*.json
           if-no-files-found: warn
       - name: Tear down
         if: always()
         run: docker compose --env-file .env down -v
+
+  providers:
+    # Paid calls. Needs the `integration` Environment (required reviewers + the API key secret)
+    # and runs only after the stack job passed. The key is exposed to the one step that uses it.
+    needs: stack
+    if: github.repository == 'jorgitobg/rag-agent-evals'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: integration
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install with real extras (CPU-only torch)
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[real]"
+      - name: Full eval with real providers and LLM judge (hard cap on total spend)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RAG_RUN_BUDGET_USD: "2.00" # answerers + judge together; the run aborts instead of overspending
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "### Provider comparison SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+            echo "Environment secret \`OPENROUTER_API_KEY\` is not set: no provider calls were made." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          rag-agent-evals eval --real --provider openrouter --faithfulness llm-judge \
+            --chunker semantic --out results/integration-openrouter.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: integration-results-providers
+          path: results/integration-*.json
+          if-no-files-found: warn

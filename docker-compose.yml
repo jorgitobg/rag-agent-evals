@@ -1,12 +1,20 @@
 # Full stack: pgvector (vector store) + Langfuse v3 self-host (web, worker, postgres, clickhouse,
-# redis, minio). Based on the upstream Langfuse v3.227.1 compose file, with pinned image tags,
-# required secrets (no insecure defaults) and every published port bound to 127.0.0.1.
+# redis, minio). Based on the upstream Langfuse v3.227.1 compose file (github.com/langfuse/langfuse,
+# docker-compose.yml at tag v3.227.1) with required secrets (no insecure defaults) and every
+# published port bound to 127.0.0.1.
+#
+# Images: every image uses an explicit version tag (never `latest`); tags are mutable, so this is
+# version pinning, not immutability. MinIO is the exception: Chainguard only publishes a rolling
+# tag, so it is pinned by digest instead (the multi-arch index digest of `latest` on 2026-12-17).
+# Bump it deliberately, together with a run of the integration workflow.
 #
 #   cp .env.example .env   # then replace every <placeholder>
 #   docker compose up -d --wait
+#   # langfuse-web / langfuse-worker define no healthcheck (neither does upstream), so wait for
+#   # the API explicitly: until curl -fsS http://127.0.0.1:3000/api/public/health; do sleep 3; done
 #
-# NOTE: written and linted, but first exercised by .github/workflows/integration.yml:
-# the development host has no Docker (see README, limitations).
+# NOTE: this file has never been executed. It is linted and structurally tested only; the first
+# real run is .github/workflows/integration.yml (the development host has no Docker, see README).
 name: rag-agent-evals
 
 x-langfuse-env: &langfuse-env
@@ -81,12 +89,8 @@ services:
       LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:?set in .env}
       LANGFUSE_INIT_USER_NAME: admin
       LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:?set in .env}
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/public/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+    # no healthcheck: upstream defines none for this service. Readiness is polled from the host
+    # (see the header and integration.yml).
 
   langfuse-worker:
     image: docker.io/langfuse/langfuse-worker:3.227.1
@@ -95,12 +99,7 @@ services:
     ports:
       - "127.0.0.1:3030:3030"
     environment: *langfuse-env
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3030/api/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 30s
+    # no healthcheck: upstream defines none for this service either (see langfuse-web).
 
   langfuse-postgres:
     image: docker.io/postgres:17.12
@@ -138,8 +137,9 @@ services:
       start_period: 5s
 
   minio:
-    # Chainguard publishes only a rolling tag for the free MinIO image; the bucket is created on start.
-    image: cgr.dev/chainguard/minio:latest
+    # Chainguard publishes only a rolling tag for this image, so it is pinned by digest (index of
+    # `latest`, built 2026-12-17T15:03:09Z). The bucket is created on start, as upstream.
+    image: cgr.dev/chainguard/minio@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5
     restart: unless-stopped
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
