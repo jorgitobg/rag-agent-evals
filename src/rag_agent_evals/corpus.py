@@ -60,7 +60,7 @@ def parse_boe(payload: bytes) -> Document:
         published: date | None = date(int(raw[:4]), int(raw[4:6]), int(raw[6:8]))
     except ValueError:
         published = None
-    paragraphs = tuple(t for p in root.findall("texto/p") if (t := _clean("".join(p.itertext()))))
+    paragraphs = tuple(t for p in root.findall("texto//p") if (t := _clean("".join(p.itertext()))))
     notes = tuple(t for n in root.findall("analisis/notas/nota") if (t := _clean(n.text or "")))
     return Document(
         id=doc_id,

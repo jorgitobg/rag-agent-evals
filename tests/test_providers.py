@@ -11,7 +11,7 @@ from rag_agent_evals.providers.openrouter import OpenRouterChatModel
 def test_prompt_roundtrip() -> None:
     user = build_user_prompt("¿Cuántas?", [("D#0", "texto\ncon salto"), ("D#1", "otro")], "uncited")
     q, passages = parse_user_prompt(user)
-    assert q == "¿Cuántas?" and passages == [("D#0", "texto con salto"), ("D#1", "otro")]
+    assert q == "¿Cuántas?" and passages == [("D#0", "texto ¶ con salto"), ("D#1", "otro")]
     assert "REJECTED" in user
 
 

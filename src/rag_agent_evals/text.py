@@ -117,7 +117,12 @@ def count_tokens(text: str) -> int:
 
 def split_sentences(text: str) -> list[str]:
     """Split on sentence punctuation, re-merging after common Spanish abbreviations."""
-    parts = [p.strip() for p in _SENT_SPLIT.split(text.strip()) if p.strip()]
+    parts = [
+        p.strip()
+        for line in text.splitlines()
+        for p in _SENT_SPLIT.split(line.strip())
+        if p.strip()
+    ]
     merged: list[str] = []
     for part in parts:
         if merged:

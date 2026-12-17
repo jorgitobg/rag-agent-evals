@@ -7,6 +7,13 @@ from typing import Any
 from rag_agent_evals.corpus import Chunk, Document
 
 
+def _join(window: list[tuple[str, int]]) -> str:
+    out: list[str] = []
+    for i, (word, para) in enumerate(window):
+        out.append(("\n" if para != window[i - 1][1] else " ") + word if i else word)
+    return "".join(out)
+
+
 class FixedChunker:
     name = "fixed"
 
@@ -20,7 +27,8 @@ class FixedChunker:
         return {"chunker": self.name, "size": self.size, "overlap": self.overlap}
 
     def chunk(self, doc: Document) -> list[Chunk]:
-        words = doc.text.split()
+        # (word, paragraph index): windows slide over words but keep paragraph breaks as "\\n"
+        words = [(w, i) for i, p in enumerate(doc.paragraphs) for w in p.split()]
         step = self.size - self.overlap
         chunks: list[Chunk] = []
         start = 0
@@ -31,7 +39,7 @@ class FixedChunker:
                     id=f"{doc.id}#{len(chunks)}",
                     doc_id=doc.id,
                     title=doc.title,
-                    text=" ".join(window),
+                    text=_join(window),
                 )
             )
             if start + self.size >= len(words):

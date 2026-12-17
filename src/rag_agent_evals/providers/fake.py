@@ -25,14 +25,16 @@ class FakeChatModel:
             best = max(
                 (
                     (len(q & set(content_tokens(s))) / max(1, len(q)), s)
-                    for s in split_sentences(text)
+                    for part in text.split("¶")
+                    for s in split_sentences(part)
                 ),
                 default=(0.0, ""),
             )
             if best[0] > 0:
                 ranked.append((-best[0], order, pid, best[1]))
         ranked.sort()
-        picked = ranked[: self.max_sentences]
+        # keep a second sentence only when it is nearly as relevant as the best one
+        picked = [r for r in ranked[: self.max_sentences] if r[0] <= 0.75 * ranked[0][0]]
         out = " ".join(f"{s.strip().rstrip('.;')[:400]} [{pid}]." for _, _, pid, s in picked)
         out = out or NO_ANSWER
         return ChatResult(out, self.model_id, estimate_tokens(system + user), estimate_tokens(out))

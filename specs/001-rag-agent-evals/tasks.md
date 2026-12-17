@@ -35,11 +35,11 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 - [x] T021 [P] [US3] Langfuse public-API assertions used by CI (`langfuse_check.py`)
 
 ## Phase 6: US4 Evaluation (P1)
-- [ ] T022 [US4] Dataset (>=40) with derived questions + validation test (`data/eval/questions.jsonl`, `eval/dataset.py`)
-- [ ] T023 [P] [US4] Metrics + faithfulness (lexical, LLM judge) (`eval/metrics.py`, `eval/faithfulness.py`)
-- [ ] T024 [US4] Runner, chunker comparison, results JSON (`eval/runner.py`)
-- [ ] T025 [US4] README renderer + drift check (`eval/report.py`)
-- [ ] T026 [US4] CLI (`cli.py`): ask, eval, compare-chunkers, render-readme, feedback, ingest, migrate
+- [x] T022 [US4] Dataset (>=40) with derived questions + validation test (`data/eval/questions.jsonl`, `eval/dataset.py`)
+- [x] T023 [P] [US4] Metrics + faithfulness (lexical, LLM judge) (`eval/metrics.py`, `eval/faithfulness.py`)
+- [x] T024 [US4] Runner, chunker comparison, results JSON (`eval/runner.py`)
+- [x] T025 [US4] README renderer + drift check (`eval/report.py`)
+- [x] T026 [US4] CLI (`cli.py`): ask, eval, compare-chunkers, render-readme, feedback, ingest, migrate
 
 ## Phase 7: US5 Stack, CI, docs (P2)
 - [ ] T027 [P] [US5] docker-compose.yml, `.env.example`

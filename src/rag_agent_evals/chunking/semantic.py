@@ -43,32 +43,39 @@ class SemanticChunker:
             "max_tokens": self.max_tokens,
         }
 
-    def _groups(self, sentences: list[str]) -> list[list[str]]:
-        if len(sentences) < 2:
-            return [sentences]
+    def _groups(self, sentences: list[str]) -> list[list[int]]:
+        """Group consecutive sentence indices at similarity breakpoints."""
+        n = len(sentences)
+        if n < 2:
+            return [list(range(n))]
         vecs = self.embedder.embed_documents(sentences)
         sims = np.sum(vecs[:-1] * vecs[1:], axis=1)
         cut = float(np.percentile(sims, self.percentile))
-        groups: list[list[str]] = [[sentences[0]]]
-        for sentence, sim in zip(sentences[1:], sims, strict=True):
-            size = sum(count_tokens(s) for s in groups[-1])
-            if sim < cut or size + count_tokens(sentence) > self.max_tokens:
-                groups.append([sentence])
+        size = [count_tokens(s) for s in sentences]
+        groups: list[list[int]] = [[0]]
+        for i in range(1, n):
+            too_big = sum(size[j] for j in groups[-1]) + size[i] > self.max_tokens
+            if sims[i - 1] < cut or too_big:
+                groups.append([i])
             else:
-                groups[-1].append(sentence)
-        merged: list[list[str]] = []
+                groups[-1].append(i)
+        merged: list[list[int]] = []
         for g in groups:
-            if merged and sum(count_tokens(s) for s in g) < self.min_tokens:
+            if merged and sum(size[j] for j in g) < self.min_tokens:
                 merged[-1].extend(g)
             else:
                 merged.append(g)
         return merged
 
     def chunk(self, doc: Document) -> list[Chunk]:
-        sentences = [s for p in doc.paragraphs for s in split_sentences(p)]
-        if not sentences:
+        items = [(s, pi) for pi, p in enumerate(doc.paragraphs) for s in split_sentences(p)]
+        if not items:
             return []
-        return [
-            Chunk(id=f"{doc.id}#{i}", doc_id=doc.id, title=doc.title, text=" ".join(g))
-            for i, g in enumerate(self._groups(sentences))
-        ]
+        chunks: list[Chunk] = []
+        for n, group in enumerate(self._groups([s for s, _ in items])):
+            text = ""
+            for j in group:
+                sent, para = items[j]
+                text += sent if not text else ("\n" if para != items[j - 1][1] else " ") + sent
+            chunks.append(Chunk(id=f"{doc.id}#{n}", doc_id=doc.id, title=doc.title, text=text))
+        return chunks

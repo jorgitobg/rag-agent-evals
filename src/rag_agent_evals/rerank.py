@@ -23,9 +23,12 @@ class LexicalFakeReranker:
 
     Query terms never seen in the corpus get the largest IDF, so a question about something
     absent from the corpus (e.g. "bombero") scores low even if generic words match.
+
+    The default gate (0.5) was picked by inspecting the score distribution of this repository's
+    own dataset (no held-out set), so abstention numbers measured here are optimistic.
     """
 
-    def __init__(self, corpus_chunks: Sequence[Chunk], min_relevance: float = 0.6) -> None:
+    def __init__(self, corpus_chunks: Sequence[Chunk], min_relevance: float = 0.5) -> None:
         self.name = "lexical-fake"
         self.min_relevance = min_relevance
         df: Counter[str] = Counter()

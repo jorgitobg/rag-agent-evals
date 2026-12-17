@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+PARA = " ¶ "
 NO_ANSWER = "NO_ANSWER"
 ABSTAIN_MESSAGE = "No hay evidencia suficiente en el corpus para responder con seguridad."
 
@@ -22,7 +23,8 @@ def build_user_prompt(
     question: str, passages: Sequence[tuple[str, str]], feedback: str | None = None
 ) -> str:
     lines = [f"QUESTION: {question}", "PASSAGES:"]
-    lines += [f"[{pid}] {' '.join(text.split())}" for pid, text in passages]
+    # one passage per line; paragraph breaks inside a passage are written as "¶"
+    lines += [f"[{pid}] {PARA.join(text.split(chr(10)))}" for pid, text in passages]
     if feedback:
         lines.append(f"PREVIOUS ANSWER REJECTED ({feedback}). Cite every sentence.")
     return "\n".join(lines)
