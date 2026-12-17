@@ -1,0 +1,73 @@
+[project]
+name = "rag-agent-evals"
+version = "0.1.0"
+description = "RAG + LangGraph agent evaluation harness over a public Spanish corpus: hybrid retrieval, mandatory citations, cost budgets, Langfuse tracing."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [{ name = "jorgitobg" }]
+dependencies = [
+  "numpy>=1.26",
+  "langgraph>=1.0",
+  "langchain-core>=1.0",
+]
+
+[project.optional-dependencies]
+# Real adapters: only needed by the integration workflow / full stack.
+real = [
+  "sentence-transformers>=3.0",
+  "psycopg[binary]>=3.2",
+  "pgvector>=0.3",
+  "langfuse>=3.0,<4",
+  "langchain>=1.0",
+]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "pyyaml>=6",
+  "actionlint-py>=1.7",
+]
+
+[project.scripts]
+rag-agent-evals = "rag_agent_evals.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rag_agent_evals"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+plugins = []
+
+[[tool.mypy.overrides]]
+module = ["sentence_transformers.*", "psycopg.*", "pgvector.*", "langfuse.*", "yaml.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["rag_agent_evals"]
+branch = true
+# Explicit, reviewed omit list: needs a live Postgres, nothing else is omitted wholesale.
+omit = ["*/rag_agent_evals/pgvector_store.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+exclude_also = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

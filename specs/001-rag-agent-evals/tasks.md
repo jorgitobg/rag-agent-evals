@@ -6,13 +6,13 @@ Format: `[ID] [P?] [Story] Description` — `[P]` = parallelisable, a task is ti
 ## Phase 1: Setup
 - [x] T001 Scaffold with `specify init`, LICENSE, NOTICE, DATA.md, BOE fixtures (`.specify/`, `data/boe/`)
 - [x] T002 Constitution, spec, plan, research, data-model, tasks (`specs/001-rag-agent-evals/`, `.specify/memory/constitution.md`)
-- [ ] T003 pyproject.toml (extras, ruff, mypy strict, pytest, coverage gate), `.gitignore`, `.env.example`
+- [x] T003 pyproject.toml (extras, ruff, mypy strict, pytest, coverage gate), `.gitignore`, `.env.example`
 
 ## Phase 2: Foundations
-- [ ] T004 [P] Text utils: tokenizer, accent folding, sentence splitter, stopwords (`src/rag_agent_evals/text.py`)
-- [ ] T005 [P] BOE loader (`src/rag_agent_evals/corpus.py`)
-- [ ] T006 [P] Pricing table + cost/budget accounting (`pricing.py`, `cost.py`)
-- [ ] T007 [P] Config from env (`config.py`)
+- [x] T004 [P] Text utils: tokenizer, accent folding, sentence splitter, stopwords (`src/rag_agent_evals/text.py`)
+- [x] T005 [P] BOE loader (`src/rag_agent_evals/corpus.py`)
+- [x] T006 [P] Pricing table + cost/budget accounting (`pricing.py`, `cost.py`)
+- [x] T007 [P] Config from env (`config.py`)
 
 ## Phase 3: US1 Retrieval (P1)
 - [ ] T008 [P] [US1] Chunker protocol + fixed chunker (`chunking/base.py`, `chunking/fixed.py`)
