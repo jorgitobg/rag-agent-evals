@@ -1,4 +1,6 @@
-.venv/
+.venv*/
+*.tar.gz
+*.whl
 __pycache__/
 *.pyc
 .mypy_cache/
